@@ -21,19 +21,8 @@ const SORT_OPTIONS = {
     "isim": { label: "İsim (A-Z)", order: [["name", "ASC"]] }
 };
 
-// Aramada Türkçe okunuşla ya da farklı adla yazılan kelimeler (kullanıcı -> veri tabanındaki ad)
-const SYNONYMS = {
-    "kajon": "cajon",
-    "kahon": "cajon",
-    "davul": "bateri",
-    "synth": "synthesizer",
-    "sentezleyici": "synthesizer",
-    "amplifikatör": "amfi",
-    "amp": "amfi",
-    "pedal": "efekt",
-    "kapodastro": "kapo",
-    "tuner": "akort"
-};
+// Arama mantığı (Türkçe karakter, çoğul eki, eşanlamlı, model kodu) helpers/search.js içindedir
+const search = require("../../helpers/search");
 
 const toInt = (v) => {
     const n = parseInt(v, 10);
@@ -89,31 +78,20 @@ exports.list = async (req, res, next) => {
         });
 
         // ---------------------------------------------------------------- Arama
-        // Kelime kelime arama: her kelime alanlardan birinde KELİME BAŞI olarak geçmeli.
-        //   "tel"  -> "Gitar Teli" eşleşir, "Castelli" veya açıklamadaki "...tellerle" gibi metin içi eşleşmeler aranmaz.
-        // 1. aşama: ürün adı, marka adı, kategori adı (isabetli sonuçlar)
-        // 2. aşama: 1. aşamada hiç sonuç yoksa kısa açıklamada da aranır (örn. "88 tuş")
-        // % ve _ LIKE içinde joker karakterdir; kullanıcı yazarsa düz karakter olarak aranır.
+        // Her kelime ad / marka / kategori alanlarından birinde KELİME BAŞI olarak geçmeli
+        // ("tel" -> "Gitar Teli" evet, "Castelli" hayır). Aşamalar helpers/search.js içinde:
+        //   1. ad, marka, kategori  2. + kısa açıklama  3. boşluk/tire yok sayılarak model kodu
+        // Sonuç bulunan ilk aşama kullanılır.
         let total;
+        let order = SORT_OPTIONS[filters.sirala].order;
         if (filters.q) {
-            const words = filters.q.split(/\s+/).filter(Boolean).slice(0, 5)
-                .map(w => SYNONYMS[w.toLocaleLowerCase("tr")] || w)   // "kajon" -> "cajon"
-                .map(w => w.replace(/[\\%_]/g, "\\$&"));
-            const wordStart = (field, word) => ({
-                [Op.or]: [
-                    { [field]: { [Op.like]: `${word}%` } },      // alanın başında
-                    { [field]: { [Op.like]: `% ${word}%` } },    // boşluktan sonra yeni kelime
-                    { [field]: { [Op.like]: `%-${word}%` } }     // tire ile ayrılmış kelime (TD-07KV)
-                ]
-            });
-            const searchIn = (fields) => words.map(word => ({ [Op.or]: fields.map(f => wordStart(f, word)) }));
-
-            where[Op.and] = searchIn(["name", "$brand.name$", "$category.name$"]);
-            total = await countProducts();
-            if (total === 0) {
-                where[Op.and] = searchIn(["name", "$brand.name$", "$category.name$", "summary"]);
+            for (const stage of search.buildStages(filters.q)) {
+                where[Op.and] = stage;
                 total = await countProducts();
+                if (total > 0) break;
             }
+            // Varsayılan sıralamada aramayla en alakalı ürünler (adı aranan kelimeyle başlayan) önce gelir
+            if (filters.sirala === "akilli") order = [...search.relevanceOrder(filters.q), ...order];
         } else {
             total = await countProducts();
         }
@@ -125,7 +103,7 @@ exports.list = async (req, res, next) => {
                 { model: Category, where: categoryWhere, attributes: ["name", "slug"] },
                 { model: Brand, where: brandWhere, attributes: ["name", "slug"] }
             ],
-            order: SORT_OPTIONS[filters.sirala].order,
+            order,
             limit: PER_PAGE,
             offset: pagination.offset
         });
@@ -152,7 +130,7 @@ exports.list = async (req, res, next) => {
         const openGroupId = activeCategory ? (activeCategory.parentId || activeCategory.id) : null;
 
         res.render("site/products", {
-            title: activeCategory ? activeCategory.name : "Tüm Enstrümanlar",
+            title: activeCategory ? activeCategory.name : (filters.q ? `"${filters.q}" için sonuçlar` : "Tüm Enstrümanlar"),
             products,
             tree,
             openGroupId,

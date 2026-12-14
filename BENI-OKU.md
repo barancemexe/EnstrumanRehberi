@@ -87,20 +87,32 @@ Giriş adresi: <http://localhost:3000/admin> (giriş yapılmamışsa otomatik ol
 
 ## Kategori yapısı
 
-Kategoriler iki seviyelidir (`categories.parentId`): 8 ana grup ve 29 alt kategori.
-Telli (elektro, akustik, klasik gitar, bas, ukulele) · Yaylı (viyola, çello, keman) ·
-Tuşlu (dijital piyano, MIDI klavye, taşınabilir klavye, synthesizer) ·
-Vurmalı (bateri, zil, cajon) · Üflemeli (saksafon, klarnet, flüt, trompet) ·
-Amfi ve Efekt (amfi, efekt pedalı) · Stüdyo ve Kayıt (ses kartı, mikrofon) ·
-Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo).
+Kategoriler iki seviyelidir (`categories.parentId`): 8 ana grup ve 43 alt kategori.
+Telli (elektro, akustik, klasik gitar, bas, ukulele, mandolin, banjo) · Yaylı (viyola, çello, keman) ·
+Tuşlu (dijital piyano, MIDI klavye, taşınabilir klavye, synthesizer, akordeon) ·
+Vurmalı (bateri, zil, cajon, trampet, perküsyon) · Üflemeli (saksafon, klarnet, flüt, trompet, mızıka) ·
+Amfi ve Efekt (amfi, efekt pedalı) · Stüdyo ve Kayıt (ses kartı, mikrofon, kulaklık, stüdyo monitörü, mikser, kayıt cihazı) ·
+Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo, davul derisi, gitar manyetiği, çanta ve kılıf, stand).
 Marka dizini: `/markalar` (A-Z), marka sayfası: `/marka/:slug`.
 Ürünler alt kategorilere eklenir; ana grup seçilince altındaki tüm ürünler listelenir (`helpers/categoryTree.js`).
+
+## Arama
+
+Arama `controller/site/product.js` (list) ve `helpers/search.js` içindedir:
+- Türkçe karakter duyarsız: "kayit" → Kayıt Cihazı, "mizika" → Mızıka (SQL'de `LOWER` + `'ı'→'i'` + `utf8mb4_0900_ai_ci`).
+- Çoğul eki atılır: "gitarlar" → gitar, "pedallar" → pedal.
+- Eşanlamlılar kelimeye ek seçenek olur: "davul" → davul + bateri, "akordiyon" → akordeon.
+- Kelime başı eşleşme: "tel" → Gitar Teli bulunur, "Castelli" gibi metin içi eşleşmeler bulunmaz.
+- Aşamalar: 1) ad/marka/kategori 2) + kısa açıklama 3) boşluk/tire yok sayılarak model kodu ("sm-58", "lespaul").
+- Arama metni bir kategori adıyla birebir aynıysa o kategoriye filtrelenir ("elektro gitar").
+- Varsayılan sıralamada adı aranan kelimeyle başlayan ürünler önce gelir.
 
 ## Örnek içerik (seed)
 
 İlk kurulumda (ürün tablosu boşken) `models/dummy-data.js`, `models/seed-content.js` ve
-`models/seed-content-extra.js`, `models/seed-content-brands.js`, `models/seed-content-more.js` dosyalarındaki
-verileri yükler: 42 marka, 29 kategoride 101 ürün, 14 haber ve duyuru (`seed-news-more.js`; kaynakça:
+`models/seed-content-extra.js`, `models/seed-content-brands.js`, `models/seed-content-more.js`,
+`models/seed-content-mega.js` dosyalarındaki verileri yükler: 101 marka, 43 kategoride 206 ürün,
+14 haber ve duyuru (`seed-news-more.js`; kaynakça:
 `seed-news-sources.js`, video: `seed-news-videos.js`) ve kategori başına bir galeri albümü.
 Ana sayfadaki kaydırılabilir vitrin (carousel), kapak görseli olan en yeni 6 haberi gösterir.
 
@@ -108,7 +120,8 @@ Sonradan eklenen örnek içeriği var olan veri tabanına eklemek için: **`npm 
 (sadece eksik kayıtları ekler, var olanlara dokunmaz).
 
 - **Ürün fotoğrafları:** `public/img/products/<urun-slug>-1.jpg` ana görseldir, `-2`, `-3` ... ürün galerisine eklenir.
-  Fotoğraflar markaların resmî sitelerinden alınmıştır (telif hakları ilgili markalara aittir, ders projesi amaçlı kullanılmaktadır).
+  Fotoğraflar markaların resmî sitelerinden ve yetkili satıcıların ürün sayfalarından alınmıştır
+  (telif hakları ilgili markalara aittir, ders projesi amaçlı kullanılmaktadır).
 - **Fiyatlar** yaklaşık değerlerdir; güncel fiyatlar admin panelinden düzenlenebilir.
 - Seed sadece ilgili tablolar **boşken** çalışır. Örnek içerik istenmiyorsa `.env` içinde `SEED_DEMO_CONTENT=false` yapın.
 - Her şeyi baştan yüklemek için: MySQL Workbench'te `DROP DATABASE enstruman_rehberi;` çalıştırıp siteyi yeniden başlatın.

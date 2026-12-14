@@ -153,7 +153,12 @@
                 <div class="empty-state">
                     <i class="bi bi-search"></i>
                     <h2 class="h5 mt-3">Sonuç bulunamadı</h2>
-                    <p class="text-muted mb-0">Filtreleri değiştirerek tekrar deneyin.</p>
+                    <% if (filters.q) { %>
+                        <p class="text-muted mb-3">"<%= filters.q %>" ile eşleşen ürün yok. Farklı bir kelime deneyin veya kategorilere göz atın.</p>
+                        <a href="/urunler" class="btn btn-sm btn-outline-dark">Tüm enstrümanları göster</a>
+                    <% } else { %>
+                        <p class="text-muted mb-0">Filtreleri değiştirerek tekrar deneyin.</p>
+                    <% } %>
                 </div>
             <% } else { %>
                 <div class="row g-4">

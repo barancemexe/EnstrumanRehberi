@@ -62,6 +62,13 @@ const news = [
         image: "/static/img/products/esp-ltd-ec-256-3.png",
         content: "<p>Enstrüman Rehberi kataloğu artık <strong>100'ü aşkın ürünü</strong> kapsıyor. Telli, yaylı, tuşlu, vurmalı ve üflemeli çalgıların yanında amfi, efekt pedalı, stüdyo ekipmanı ve aksesuarlar da sitemizde.</p><ul><li>Her ürünün teknik özellik tablosu, artıları ve eksileri</li><li>Markaların resmî sitelerinden alınan ürün fotoğrafları</li><li>A'dan Z'ye <a href=\"/markalar\">marka dizini</a></li><li>3 ürüne kadar yan yana <a href=\"/karsilastir\">karşılaştırma</a></li></ul><p>Aradığınız bir model yoksa yorumlarda bize yazın, bir sonraki güncellemede ekleyelim.</p>",
         sources: []
+    },
+    {
+        title: "Duyuru: 200 Ürün, 100 Marka ve Yeni Kategoriler",
+        summary: "Mandolin, banjo, akordeon, mızıka, perküsyon, kulaklık ve stüdyo monitörü kategorileri yayında. Arama da artık Türkçe karakter yazmadan çalışıyor.",
+        image: "/static/img/products/gretsch-g2420t-streamliner-1.jpg",
+        content: "<p>Kataloğumuz <strong>200'ü aşkın ürün</strong> ve <strong>100'den fazla marka</strong> ile büyüdü. Gretsch, EVH, Guild ve Höfner gibi efsanevi gitar markalarından Nord, Moog ve Novation'a; Sabian ve Paiste zillerinden Bach trompet ve Buffet Crampon klarnetlere kadar yeni markalar ekledik.</p><h3>Yeni kategoriler</h3><ul><li><a href=\"/urunler?kategori=mandolin\">Mandolin</a> ve <a href=\"/urunler?kategori=banjo\">banjo</a></li><li><a href=\"/urunler?kategori=akordeon\">Akordeon</a> ve <a href=\"/urunler?kategori=mizika\">mızıka</a></li><li><a href=\"/urunler?kategori=trampet\">Trampet</a> ve <a href=\"/urunler?kategori=perkusyon\">el perküsyonu</a> (bongo, konga, djembe)</li><li><a href=\"/urunler?kategori=kulaklik\">Kulaklık</a>, <a href=\"/urunler?kategori=studyo-monitoru\">stüdyo monitörü</a>, <a href=\"/urunler?kategori=mikser\">mikser</a> ve <a href=\"/urunler?kategori=kayit-cihazi\">kayıt cihazı</a></li><li><a href=\"/urunler?kategori=davul-derisi\">Davul derisi</a>, <a href=\"/urunler?kategori=gitar-manyetigi\">gitar manyetiği</a>, <a href=\"/urunler?kategori=canta-ve-kilif\">çanta</a> ve <a href=\"/urunler?kategori=stand\">stand</a></li></ul><h3>Daha akıllı arama</h3><p>Arama kutusu artık Türkçe karakter yazmadan (\"mizika\", \"kayit\"), çoğul ekiyle (\"gitarlar\", \"pedallar\") ve model kodunu farklı yazarak (\"sm-58\", \"td07kv\") da doğru sonuçları getiriyor.</p>",
+        sources: []
     }
 ];
 
