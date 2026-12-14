@@ -1,0 +1,22 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <h1 class="h3 mb-3"><i class="bi bi-heart text-danger"></i> Favorilerim</h1>
+    <% if (products.length === 0) { %>
+        <div class="alert alert-light border">Henüz favori ürününüz yok. Ürün sayfalarındaki kalp butonuyla ekleyebilirsiniz.</div>
+    <% } else { %>
+        <div class="row g-3">
+            <% products.forEach(p => { %>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <%- include("../partials/site/product-card", { product: p }) %>
+                    <form action="/favori/<%= p.id %>" method="post" class="mt-1">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-x"></i> Favorilerden çıkar</button>
+                    </form>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include("../partials/site/footer") %>

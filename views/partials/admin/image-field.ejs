@@ -1,0 +1,17 @@
+<%# Tek görsel yükleme alanı. Mevcut görsel varsa önizleme ve "kaldır" seçeneği gösterir.
+    Kullanım: include("../../partials/admin/image-field", {name: "image", label: "Görsel", current: item.image}) %>
+<div class="mb-3">
+    <label class="form-label" for="<%= name %>"><%= label %></label>
+    <% if (current) { %>
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <img src="<%= current %>" alt="" class="img-thumbnail" style="max-height:90px">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="removeImage" id="removeImage">
+                <label class="form-check-label small" for="removeImage">Görseli kaldır</label>
+            </div>
+        </div>
+    <% } %>
+    <input type="file" class="form-control" id="<%= name %>" name="<%= name %>" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="<%= name %>-preview">
+    <img id="<%= name %>-preview" class="img-thumbnail mt-2 d-none" style="max-height:120px" alt="Önizleme">
+    <div class="form-text">JPG, PNG, WEBP veya GIF · En fazla 5 MB</div>
+</div>

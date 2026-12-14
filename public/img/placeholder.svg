@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#eceae6"/>
+  <g fill="none" stroke="#b5b0a6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M175 200V95l80-18v105"/>
+    <circle cx="157" cy="200" r="20" fill="#b5b0a6" stroke="none"/>
+    <circle cx="237" cy="182" r="20" fill="#b5b0a6" stroke="none"/>
+  </g>
+  <text x="200" y="262" font-family="Arial, sans-serif" font-size="18" fill="#8f8a80" text-anchor="middle">Görsel yok</text>
+</svg>

@@ -1,0 +1,6 @@
+<%# Silme butonu. Silme işlemi veri değiştirdiği için GET linki değil, CSRF korumalı POST formudur.
+    Kullanım: include("../../partials/admin/delete-button", {action: "/admin/.../sil", label: "kaydın adı"}) %>
+<form action="<%= action %>" method="post" class="d-inline" data-confirm="&quot;<%= label %>&quot; silinsin mi? Bu işlem geri alınamaz.">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+</form>

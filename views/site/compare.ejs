@@ -1,0 +1,54 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Karşılaştır</h1>
+        <% if (products.length) { %>
+            <form action="/karsilastir/temizle" method="post">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Listeyi Temizle</button>
+            </form>
+        <% } %>
+    </div>
+
+    <% if (products.length === 0) { %>
+        <div class="alert alert-light border">
+            Karşılaştırma listeniz boş. Ürün sayfalarındaki <strong>Karşılaştır</strong> butonuyla en fazla <%= max %> ürün ekleyebilirsiniz.
+            <a href="/urunler">Ürünlere göz at</a>
+        </div>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle compare-table bg-white">
+                <thead>
+                    <tr>
+                        <th style="width:200px"></th>
+                        <% products.forEach(p => { %>
+                            <th class="text-center">
+                                <img src="<%= p.mainImage || '/static/img/placeholder.svg' %>" alt="<%= p.name %>" class="object-fit-contain mb-2" width="140" height="110">
+                                <div class="small text-muted"><%= p.brand.name %></div>
+                                <a href="/urun/<%= p.slug %>" class="d-block"><%= p.name %></a>
+                                <form action="/karsilastir/<%= p.id %>/cikar" method="post" class="mt-2">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button class="btn btn-link btn-sm text-danger p-0">Çıkar</button>
+                                </form>
+                            </th>
+                        <% }) %>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><th>Kategori</th><% products.forEach(p => { %><td><%= p.category.name %></td><% }) %></tr>
+                    <tr><th>Seviye</th><% products.forEach(p => { %><td><%= p.level %></td><% }) %></tr>
+                    <tr><th>Fiyat Aralığı</th><% products.forEach(p => { %><td class="fw-semibold text-success"><%= priceRange(p.minPrice, p.maxPrice) %></td><% }) %></tr>
+                    <% specNames.forEach(name => { %>
+                        <tr>
+                            <th><%= name %></th>
+                            <% specMap.forEach(map => { %><td><%= map[name] || "-" %></td><% }) %>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>
+
+<%- include("../partials/site/footer") %>

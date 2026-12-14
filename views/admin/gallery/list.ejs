@@ -1,0 +1,29 @@
+<%- include("../../partials/admin/header") %>
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="/admin/galeri/ekle" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Albüm Ekle</a>
+</div>
+
+<div class="row g-3">
+    <% albums.forEach(a => { %>
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="card shadow-sm h-100">
+                <div class="ratio ratio-16x9 bg-light">
+                    <img src="<%= a.coverImage || '/static/img/placeholder.svg' %>" alt="" class="object-fit-cover rounded-top">
+                </div>
+                <div class="card-body">
+                    <h2 class="h6 mb-1"><%= a.title %></h2>
+                    <small class="text-muted"><%= a.get("imageCount") %> fotoğraf · <%= a.isActive ? 'Yayında' : 'Pasif' %></small>
+                </div>
+                <div class="card-footer bg-white d-flex gap-1">
+                    <a href="/admin/galeri/<%= a.id %>/fotograflar" class="btn btn-sm btn-warning flex-grow-1"><i class="bi bi-images"></i> Fotoğraflar</a>
+                    <a href="/admin/galeri/<%= a.id %>/duzenle" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                    <%- include("../../partials/admin/delete-button", { action: `/admin/galeri/${a.id}/sil`, label: a.title }) %>
+                </div>
+            </div>
+        </div>
+    <% }) %>
+    <% if (!albums.length) { %><div class="col-12"><div class="alert alert-light border">Henüz albüm yok.</div></div><% } %>
+</div>
+
+<%- include("../../partials/admin/footer") %>

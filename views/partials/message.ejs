@@ -1,0 +1,7 @@
+<%# Bilgi mesajı: controller'da req.session.message = {text, class} ile ayarlanır, burada bir kez gösterilir %>
+<% if (locals.message) { %>
+    <div class="alert alert-<%= message.class || 'info' %> alert-dismissible fade show" role="alert">
+        <%= message.text %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+<% } %>

@@ -1,0 +1,26 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <h1 class="h3 mb-4"><i class="bi bi-images"></i> Galeri</h1>
+    <% if (albums.length === 0) { %>
+        <div class="alert alert-light border">Henüz albüm eklenmemiş.</div>
+    <% } else { %>
+        <div class="row g-4">
+            <% albums.forEach(a => { %>
+                <div class="col-sm-6 col-lg-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="ratio ratio-16x9 bg-light">
+                            <img src="<%= a.coverImage || '/static/img/placeholder.svg' %>" alt="<%= a.title %>" class="object-fit-cover">
+                        </div>
+                        <div class="card-body">
+                            <h2 class="h5"><a href="/galeri/<%= a.slug %>" class="stretched-link text-decoration-none text-dark"><%= a.title %></a></h2>
+                            <small class="text-muted"><%= a.get("imageCount") %> fotoğraf</small>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include("../partials/site/footer") %>

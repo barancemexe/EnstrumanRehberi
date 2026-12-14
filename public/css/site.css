@@ -1,0 +1,49 @@
+/* Site genel stilleri (asıl tasarım aşamasında geliştirilecek) */
+body {
+    background: #f6f6f4;
+}
+
+.hero {
+    background: linear-gradient(120deg, rgba(20, 20, 20, .92), rgba(60, 40, 10, .85)), #222;
+}
+
+.product-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.product-card:hover,
+.category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
+}
+
+.category-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.filter-scroll {
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.thumb-btn img {
+    display: block;
+}
+
+.product-description img,
+.news-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.compare-table th:first-child {
+    background: #f8f9fa;
+}
+
+.gallery-item img {
+    transition: opacity .15s ease;
+}
+
+.gallery-item:hover img {
+    opacity: .85;
+}

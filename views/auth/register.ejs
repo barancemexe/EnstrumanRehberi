@@ -1,0 +1,43 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4 text-center">Üye Ol</h1>
+                    <%- include("../partials/form-errors") %>
+                    <form action="/auth/register" method="post">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="name" class="form-label">Ad</label>
+                                <input type="text" class="form-control" id="name" name="name" value="<%= old.name || '' %>" required maxlength="100">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="surname" class="form-label">Soyad</label>
+                                <input type="text" class="form-control" id="surname" name="surname" value="<%= old.surname || '' %>" required maxlength="100">
+                            </div>
+                            <div class="col-12">
+                                <label for="email" class="form-label">E-posta</label>
+                                <input type="email" class="form-control" id="email" name="email" value="<%= old.email || '' %>" required maxlength="150">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="password" class="form-label">Şifre</label>
+                                <input type="password" class="form-control" id="password" name="password" required minlength="6">
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="passwordAgain" class="form-label">Şifre (Tekrar)</label>
+                                <input type="password" class="form-control" id="passwordAgain" name="passwordAgain" required minlength="6">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 mt-4">Kayıt Ol</button>
+                    </form>
+                    <p class="text-center small mt-3 mb-0">Zaten üye misin? <a href="/auth/login">Giriş yap</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("../partials/site/footer") %>

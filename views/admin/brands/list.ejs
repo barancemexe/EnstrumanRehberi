@@ -1,0 +1,32 @@
+<%- include("../../partials/admin/header") %>
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="/admin/markalar/ekle" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Marka Ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Logo</th><th>Marka</th><th>Ülke</th><th>Ürün Sayısı</th><th class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody>
+                <% brands.forEach(b => { %>
+                    <tr>
+                        <td><% if (b.logo) { %><img src="<%= b.logo %>" alt="" height="32"><% } else { %><span class="text-muted">-</span><% } %></td>
+                        <td><%= b.name %></td>
+                        <td><%= b.country || '-' %></td>
+                        <td><%= b.get("productCount") %></td>
+                        <td class="text-end text-nowrap">
+                            <a href="/admin/markalar/<%= b.id %>/duzenle" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <%- include("../../partials/admin/delete-button", { action: `/admin/markalar/${b.id}/sil`, label: b.name }) %>
+                        </td>
+                    </tr>
+                <% }) %>
+                <% if (!brands.length) { %><tr><td colspan="5" class="text-center text-muted">Henüz marka eklenmemiş.</td></tr><% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<%- include("../../partials/admin/footer") %>

@@ -1,0 +1,44 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<form action="<%= action %>" method="post" class="card shadow-sm" style="max-width:720px">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-body row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="name">Ad *</label>
+            <input type="text" class="form-control" id="name" name="name" value="<%= item.name || '' %>" required maxlength="100">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="surname">Soyad *</label>
+            <input type="text" class="form-control" id="surname" name="surname" value="<%= item.surname || '' %>" required maxlength="100">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="email">E-posta *</label>
+            <input type="email" class="form-control" id="email" name="email" value="<%= item.email || '' %>" required maxlength="150">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="roleId">Rol *</label>
+            <select class="form-select" id="roleId" name="roleId" required>
+                <% roles.forEach(r => { %><option value="<%= r.id %>" <%= item.roleId == r.id ? 'selected' : '' %>><%= r.name %></option><% }) %>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="password"><%= item.id ? 'Yeni Şifre' : 'Şifre *' %></label>
+            <input type="password" class="form-control" id="password" name="password" minlength="6" <%= item.id ? '' : 'required' %> autocomplete="new-password">
+            <% if (item.id) { %><div class="form-text">Değiştirmek istemiyorsanız boş bırakın.</div><% } %>
+        </div>
+        <div class="col-md-6">
+            <div class="form-check form-switch mt-4">
+                <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= item.isActive ? 'checked' : '' %>>
+                <label class="form-check-label" for="isActive">Hesap aktif (pasif hesaplar giriş yapamaz)</label>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="/admin/kullanicilar" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%- include("../../partials/admin/footer") %>

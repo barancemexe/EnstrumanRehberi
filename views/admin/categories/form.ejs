@@ -1,0 +1,40 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<%# Dosya yüklenen formlarda enctype="multipart/form-data" zorunludur.
+    Bu tür formlarda CSRF token adresin sonuna (?_csrf=...) eklenir, çünkü body multer çalışmadan okunamaz. %>
+<form action="<%= action %>?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" class="card shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name">Kategori Adı *</label>
+                <input type="text" class="form-control" id="name" name="name" value="<%= item.name || '' %>" required maxlength="100">
+                <div class="form-text">URL (slug) bu isimden otomatik oluşturulur.</div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="icon">İkon</label>
+                <input type="text" class="form-control" id="icon" name="icon" value="<%= item.icon || 'bi-music-note-beamed' %>">
+                <div class="form-text"><a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a> adı</div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="sortOrder">Sıra</label>
+                <input type="number" class="form-control" id="sortOrder" name="sortOrder" value="<%= item.sortOrder || 0 %>">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="description">Tanıtım Yazısı</label>
+                <textarea class="form-control" id="description" name="description" rows="8"><%= item.description || '' %></textarea>
+                <div class="form-text">Her paragrafı yeni satıra yazın.</div>
+            </div>
+            <div class="col-md-6">
+                <%- include("../../partials/admin/image-field", { name: "image", label: "Kapak Görseli", current: item.image }) %>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="/admin/kategoriler" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%- include("../../partials/admin/footer") %>

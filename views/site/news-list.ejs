@@ -1,0 +1,26 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <h1 class="h3 mb-4"><%= title %></h1>
+    <% if (newsList.length === 0) { %>
+        <div class="alert alert-light border">Henüz haber yayınlanmamış.</div>
+    <% } else { %>
+        <div class="row g-4">
+            <% newsList.forEach(n => { %>
+                <div class="col-md-6 col-lg-4">
+                    <article class="card h-100 shadow-sm">
+                        <% if (n.image) { %><img src="<%= n.image %>" class="card-img-top object-fit-cover" style="height:200px" alt="<%= n.title %>"><% } %>
+                        <div class="card-body">
+                            <small class="text-muted"><i class="bi bi-calendar3"></i> <%= formatDate(n.createdAt) %></small>
+                            <h2 class="h5 mt-1"><a href="/haber/<%= n.slug %>" class="stretched-link text-decoration-none text-dark"><%= n.title %></a></h2>
+                            <p class="text-muted small mb-0"><%= n.summary %></p>
+                        </div>
+                    </article>
+                </div>
+            <% }) %>
+        </div>
+        <%- include("../partials/pagination") %>
+    <% } %>
+</div>
+
+<%- include("../partials/site/footer") %>

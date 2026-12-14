@@ -1,0 +1,9 @@
+<%# Form doğrulama hataları listesi. Kullanım: include("form-errors", {errors}) %>
+<% if (locals.errors && errors.length) { %>
+    <div class="alert alert-danger">
+        <strong>Lütfen aşağıdaki hataları düzeltin:</strong>
+        <ul class="mb-0 mt-1">
+            <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+        </ul>
+    </div>
+<% } %>

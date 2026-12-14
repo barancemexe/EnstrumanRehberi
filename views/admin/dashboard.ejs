@@ -1,0 +1,118 @@
+<%- include("../partials/admin/header") %>
+
+<%# Ziyaretçi istatistikleri (middleware/visitorCounter.js'den gelir) %>
+<div class="row g-3 mb-4">
+    <% const visitorCards = [
+        ["Online Kullanıcı", locals.stats ? stats.online : "-", "bi-broadcast", "success"],
+        ["Bugünkü Ziyaretçi", locals.stats ? stats.today : "-", "bi-calendar-day", "primary"],
+        ["Toplam Ziyaretçi", locals.stats ? stats.total : "-", "bi-people", "warning"],
+        ["Sayfa Görüntüleme", locals.stats ? stats.pageViews : "-", "bi-eye", "info"]
+    ]; %>
+    <% visitorCards.forEach(([label, value, icon, color]) => { %>
+        <div class="col-6 col-xl-3">
+            <div class="card stat-card border-0 shadow-sm">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <i class="bi <%= icon %> fs-2 text-<%= color %>"></i>
+                    <div>
+                        <div class="fs-4 fw-bold"><%= value %></div>
+                        <div class="small text-muted"><%= label %></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% }) %>
+</div>
+
+<div class="row g-3 mb-4">
+    <% const contentCards = [
+        ["Ürün", counts.productCount, "/admin/urunler"],
+        ["Kategori", counts.categoryCount, "/admin/kategoriler"],
+        ["Marka", counts.brandCount, "/admin/markalar"],
+        ["Haber", counts.newsCount, "/admin/haberler"],
+        ["Galeri Fotoğrafı", counts.imageCount, "/admin/galeri"],
+        ["Kullanıcı", counts.userCount, currentUser.role === ROLES.ADMIN ? "/admin/kullanicilar" : "#"],
+        ["Onay Bekleyen Yorum", counts.pendingCount, "/admin/yorumlar?durum=bekleyen"]
+    ]; %>
+    <% contentCards.forEach(([label, value, href]) => { %>
+        <div class="col-6 col-md-4 col-xl">
+            <a href="<%= href %>" class="card text-decoration-none shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="fs-3 fw-bold text-dark"><%= value %></div>
+                    <div class="small text-muted"><%= label %></div>
+                </div>
+            </a>
+        </div>
+    <% }) %>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Son 7 Gün Ziyaretleri</div>
+            <div class="card-body">
+                <% if (last7Days.length === 0) { %>
+                    <p class="text-muted small mb-0">Henüz ziyaret kaydı yok.</p>
+                <% } else { %>
+                    <% const maxVisitors = Math.max(...last7Days.map(d => Number(d.visitors))); %>
+                    <% last7Days.forEach(d => { %>
+                        <div class="d-flex align-items-center gap-2 mb-2 small">
+                            <span style="width:90px"><%= formatDate(d.visitDate) %></span>
+                            <div class="progress flex-grow-1" style="height:18px">
+                                <div class="progress-bar bg-warning text-dark" style="width:<%= Math.max(8, Number(d.visitors) / maxVisitors * 100) %>%"><%= d.visitors %></div>
+                            </div>
+                            <span class="text-muted" style="width:90px"><%= d.pageViews %> görüntüleme</span>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">En Çok İncelenen Ürünler</div>
+            <ul class="list-group list-group-flush">
+                <% popularProducts.forEach(p => { %>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a href="/urun/<%= p.slug %>" target="_blank"><%= p.name %></a>
+                        <span class="badge text-bg-light"><%= p.viewCount %></span>
+                    </li>
+                <% }) %>
+                <% if (!popularProducts.length) { %><li class="list-group-item small text-muted">Ürün yok.</li><% } %>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                Onay Bekleyen Yorumlar <a href="/admin/yorumlar?durum=bekleyen" class="small">Tümü</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                <% pendingComments.forEach(c => { %>
+                    <li class="list-group-item small">
+                        <strong><%= c.user.name %> <%= c.user.surname %></strong> → <a href="/urun/<%= c.product.slug %>" target="_blank"><%= c.product.name %></a>
+                        <div class="text-muted"><%= c.content.slice(0, 120) %></div>
+                    </li>
+                <% }) %>
+                <% if (!pendingComments.length) { %><li class="list-group-item small text-muted">Bekleyen yorum yok.</li><% } %>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Son Üye Olanlar</div>
+            <ul class="list-group list-group-flush">
+                <% latestUsers.forEach(u => { %>
+                    <li class="list-group-item small d-flex justify-content-between">
+                        <span><%= u.name %> <%= u.surname %> <span class="text-muted">(<%= u.email %>)</span></span>
+                        <span class="text-muted"><%= formatDate(u.createdAt) %></span>
+                    </li>
+                <% }) %>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<%- include("../partials/admin/footer") %>

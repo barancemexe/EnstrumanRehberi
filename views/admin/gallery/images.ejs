@@ -1,0 +1,39 @@
+<%- include("../../partials/admin/header") %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a href="/admin/galeri" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> Albümler</a>
+    <a href="/galeri/<%= album.slug %>" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i> Sitede gör</a>
+</div>
+
+<form action="/admin/galeri/<%= album.id %>/fotograflar?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" class="card shadow-sm mb-4">
+    <div class="card-body row g-3 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label" for="images">Fotoğraf Yükle <small class="text-muted">(birden fazla seçebilirsiniz, en fazla 20)</small></label>
+            <input type="file" class="form-control" id="images" name="images" multiple required accept="image/jpeg,image/png,image/webp,image/gif">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="caption">Açıklama (isteğe bağlı)</label>
+            <input type="text" class="form-control" id="caption" name="caption" maxlength="255">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-dark w-100"><i class="bi bi-upload"></i> Yükle</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3">
+    <% album.images.forEach(img => { %>
+        <div class="col-6 col-md-3 col-xl-2">
+            <div class="card shadow-sm">
+                <div class="ratio ratio-1x1"><img src="<%= img.path %>" alt="" class="object-fit-cover rounded-top"></div>
+                <div class="card-body p-2 d-flex justify-content-between align-items-center">
+                    <small class="text-truncate text-muted"><%= img.caption || '' %><%= album.coverImage === img.path ? ' (Kapak)' : '' %></small>
+                    <%- include("../../partials/admin/delete-button", { action: `/admin/galeri/fotograf/${img.id}/sil`, label: "Bu fotoğraf" }) %>
+                </div>
+            </div>
+        </div>
+    <% }) %>
+    <% if (!album.images.length) { %><div class="col-12"><div class="alert alert-light border">Bu albümde henüz fotoğraf yok.</div></div><% } %>
+</div>
+
+<%- include("../../partials/admin/footer") %>

@@ -1,0 +1,30 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4 text-center">Giriş Yap</h1>
+                    <form action="/auth/login" method="post">
+                        <%# CSRF token: her POST formunda bulunmak zorunda %>
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="url" value="<%= url %>">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-posta</label>
+                            <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Şifre</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">Giriş Yap</button>
+                    </form>
+                    <p class="text-center small mt-3 mb-0">Hesabın yok mu? <a href="/auth/register">Üye ol</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("../partials/site/footer") %>

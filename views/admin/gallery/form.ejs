@@ -1,0 +1,33 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<form action="<%= action %>?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" class="card shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label" for="title">Albüm Adı *</label>
+                <input type="text" class="form-control" id="title" name="title" value="<%= item.title || '' %>" required maxlength="150">
+            </div>
+            <div class="col-md-4">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= item.isActive ? 'checked' : '' %>>
+                    <label class="form-check-label" for="isActive">Sitede yayınla</label>
+                </div>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="description">Açıklama</label>
+                <textarea class="form-control" id="description" name="description" rows="3"><%= item.description || '' %></textarea>
+            </div>
+            <div class="col-md-6">
+                <%- include("../../partials/admin/image-field", { name: "coverImage", label: "Kapak Görseli (boş bırakılırsa ilk fotoğraf kullanılır)", current: item.coverImage }) %>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="/admin/galeri" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%- include("../../partials/admin/footer") %>

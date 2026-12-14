@@ -1,0 +1,35 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<form action="<%= action %>?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" class="card shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="name">Marka Adı *</label>
+                <input type="text" class="form-control" id="name" name="name" value="<%= item.name || '' %>" required maxlength="100">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="country">Ülke</label>
+                <input type="text" class="form-control" id="country" name="country" value="<%= item.country || '' %>" maxlength="100">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="website">Web Sitesi</label>
+                <input type="url" class="form-control" id="website" name="website" value="<%= item.website || '' %>" placeholder="https://">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="description">Açıklama</label>
+                <textarea class="form-control" id="description" name="description" rows="4"><%= item.description || '' %></textarea>
+            </div>
+            <div class="col-md-6">
+                <%- include("../../partials/admin/image-field", { name: "logo", label: "Logo", current: item.logo }) %>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="/admin/markalar" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%- include("../../partials/admin/footer") %>

@@ -1,0 +1,39 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<form action="<%= action %>?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data" class="card shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="title">Başlık *</label>
+                <input type="text" class="form-control" id="title" name="title" value="<%= item.title || '' %>" required maxlength="200">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="summary">Özet</label>
+                <textarea class="form-control" id="summary" name="summary" rows="2" maxlength="500"><%= item.summary || '' %></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="content">İçerik *</label>
+                <textarea class="form-control" id="content" name="content" rows="12" data-editor="ckeditor"><%= item.content || '' %></textarea>
+            </div>
+            <div class="col-md-6">
+                <%- include("../../partials/admin/image-field", { name: "image", label: "Kapak Görseli", current: item.image }) %>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch mt-4">
+                    <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= item.isActive ? 'checked' : '' %>>
+                    <label class="form-check-label" for="isActive">Sitede yayınla</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="/admin/haberler" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%# CKEditor 5 - hocanın derste kullandığı zengin metin editörü %>
+<script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
+<%- include("../../partials/admin/footer") %>

@@ -1,0 +1,148 @@
+<%- include("../../partials/admin/header") %>
+
+<%- include("../../partials/form-errors") %>
+
+<% if (!brands.length) { %>
+    <div class="alert alert-warning">Ürün eklemeden önce en az bir <a href="/admin/markalar/ekle">marka eklemelisiniz</a>.</div>
+<% } %>
+
+<form action="<%= action %>?_csrf=<%= csrfToken %>" method="post" enctype="multipart/form-data">
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Genel Bilgiler</div>
+                <div class="card-body row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="name">Ürün Adı (Model) *</label>
+                        <input type="text" class="form-control" id="name" name="name" value="<%= item.name || '' %>" required maxlength="150" placeholder="Örn: Player Stratocaster">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="categoryId">Kategori *</label>
+                        <select class="form-select" id="categoryId" name="categoryId" required>
+                            <option value="">Seçin</option>
+                            <% categories.forEach(c => { %><option value="<%= c.id %>" <%= item.categoryId == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="brandId">Marka *</label>
+                        <select class="form-select" id="brandId" name="brandId" required>
+                            <option value="">Seçin</option>
+                            <% brands.forEach(b => { %><option value="<%= b.id %>" <%= item.brandId == b.id ? 'selected' : '' %>><%= b.name %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="level">Seviye</label>
+                        <select class="form-select" id="level" name="level">
+                            <% levels.forEach(l => { %><option <%= item.level === l ? 'selected' : '' %>><%= l %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="summary">Kısa Açıklama</label>
+                        <textarea class="form-control" id="summary" name="summary" rows="2" maxlength="500"><%= item.summary || '' %></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="description">Detaylı Açıklama</label>
+                        <textarea class="form-control" id="description" name="description" rows="8" data-editor="ckeditor"><%= item.description || '' %></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="pros">Artıları <small class="text-muted">(her satır bir madde)</small></label>
+                        <textarea class="form-control" id="pros" name="pros" rows="4"><%= item.pros || '' %></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="cons">Eksileri <small class="text-muted">(her satır bir madde)</small></label>
+                        <textarea class="form-control" id="cons" name="cons" rows="4"><%= item.cons || '' %></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <%# Teknik özellikler: "Ekle" butonu JavaScript ile yeni satır ekler (public/js/admin.js) %>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                    Teknik Özellikler
+                    <button type="button" class="btn btn-sm btn-outline-dark" id="addSpecRow"><i class="bi bi-plus"></i> Özellik Ekle</button>
+                </div>
+                <div class="card-body" id="specRows">
+                    <% const specRows = specs.length ? specs : [{ name: "", value: "" }]; %>
+                    <% specRows.forEach(s => { %>
+                        <div class="row g-2 mb-2 spec-row">
+                            <div class="col-5"><input type="text" class="form-control form-control-sm" name="specName[]" value="<%= s.name %>" placeholder="Özellik (örn: Tuş Sayısı)"></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-sm" name="specValue[]" value="<%= s.value %>" placeholder="Değer (örn: 88)"></div>
+                            <div class="col-1"><button type="button" class="btn btn-sm btn-outline-danger remove-spec w-100" title="Sil"><i class="bi bi-x"></i></button></div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Yayın</div>
+                <div class="card-body">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="isActive" name="isActive" <%= item.isActive ? 'checked' : '' %>>
+                        <label class="form-check-label" for="isActive">Sitede yayında</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="isFeatured" name="isFeatured" <%= item.isFeatured ? 'checked' : '' %>>
+                        <label class="form-check-label" for="isFeatured">Ana sayfada öne çıkar</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">Fiyat ve Link</div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small" for="minPrice">En düşük (₺)</label>
+                            <input type="number" min="0" class="form-control" id="minPrice" name="minPrice" value="<%= item.minPrice ?? '' %>">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small" for="maxPrice">En yüksek (₺)</label>
+                            <input type="number" min="0" class="form-control" id="maxPrice" name="maxPrice" value="<%= item.maxPrice ?? '' %>">
+                        </div>
+                    </div>
+                    <label class="form-label small" for="manufacturerUrl">Üretici Sayfası</label>
+                    <input type="url" class="form-control" id="manufacturerUrl" name="manufacturerUrl" value="<%= item.manufacturerUrl || '' %>" placeholder="https://">
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4" id="gorseller">
+                <div class="card-header bg-white fw-semibold">Görseller</div>
+                <div class="card-body">
+                    <label class="form-label" for="mainImage">Ana Görsel</label>
+                    <% if (item.mainImage) { %><img src="<%= item.mainImage %>" alt="" class="img-thumbnail d-block mb-2" style="max-height:120px"><% } %>
+                    <input type="file" class="form-control mb-1" id="mainImage" name="mainImage" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="mainImage-preview">
+                    <img id="mainImage-preview" class="img-thumbnail mt-1 d-none" style="max-height:120px" alt="Önizleme">
+                    <div class="form-text mb-3">Yeni görsel seçilirse eskisinin yerine geçer.</div>
+
+                    <label class="form-label" for="images">Galeri Görselleri <small class="text-muted">(en fazla 10)</small></label>
+                    <input type="file" class="form-control" id="images" name="images" multiple accept="image/jpeg,image/png,image/webp,image/gif">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between mb-4">
+        <a href="/admin/urunler" class="btn btn-outline-secondary">Vazgeç</a>
+        <button class="btn btn-dark btn-lg"><i class="bi bi-check-lg"></i> Kaydet</button>
+    </div>
+</form>
+
+<%# Mevcut galeri görselleri: her birinin silme formu ayrıdır (iç içe form olamayacağı için ana formun dışında) %>
+<% if (images.length) { %>
+    <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">Mevcut Galeri Görselleri</div>
+        <div class="card-body d-flex flex-wrap gap-3">
+            <% images.forEach(img => { %>
+                <div class="text-center">
+                    <img src="<%= img.path %>" alt="" class="img-thumbnail d-block mb-1" style="height:100px">
+                    <%- include("../../partials/admin/delete-button", { action: `/admin/urunler/gorsel/${img.id}/sil`, label: "Bu görsel" }) %>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+<% } %>
+
+<script src="https://cdn.ckeditor.com/ckeditor5/41.2.0/classic/ckeditor.js"></script>
+<%- include("../../partials/admin/footer") %>

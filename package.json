@@ -1,0 +1,28 @@
+{
+  "name": "enstruman-rehberi",
+  "version": "1.0.0",
+  "description": "Müzik aletleri rehberi ve kataloğu - MYAZ470 İnternet ve Web Programlama dönem projesi",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-session-sequelize": "^7.1.7",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.10",
+    "express": "^4.22.3",
+    "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.6",
+    "sequelize": "^6.37.8",
+    "slugify": "^1.6.9"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

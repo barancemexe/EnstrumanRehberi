@@ -1,0 +1,39 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <div class="row g-5">
+        <article class="col-lg-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb small">
+                    <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+                    <li class="breadcrumb-item"><a href="/haberler">Haberler</a></li>
+                    <li class="breadcrumb-item active"><%= news.title %></li>
+                </ol>
+            </nav>
+            <h1 class="h2"><%= news.title %></h1>
+            <div class="small text-muted mb-3">
+                <i class="bi bi-calendar3"></i> <%= formatDate(news.createdAt) %>
+                <% if (news.user) { %> · <i class="bi bi-person"></i> <%= news.user.name %> <%= news.user.surname %><% } %>
+                · <i class="bi bi-eye"></i> <%= news.viewCount + 1 %>
+            </div>
+            <% if (news.image) { %><img src="<%= news.image %>" alt="<%= news.title %>" class="img-fluid rounded-3 mb-4"><% } %>
+            <% if (news.summary) { %><p class="lead"><%= news.summary %></p><% } %>
+            <%# İçerik CKEditor'den gelen HTML olduğu için kaçışsız etiketle basılır. Sadece Admin/Editör yazabilir. %>
+            <div class="news-content"><%- news.content %></div>
+        </article>
+
+        <aside class="col-lg-4">
+            <h2 class="h5">Diğer Haberler</h2>
+            <div class="list-group">
+                <% otherNews.forEach(n => { %>
+                    <a href="/haber/<%= n.slug %>" class="list-group-item list-group-item-action">
+                        <div class="fw-semibold"><%= n.title %></div>
+                        <small class="text-muted"><%= formatDate(n.createdAt) %></small>
+                    </a>
+                <% }) %>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<%- include("../partials/site/footer") %>

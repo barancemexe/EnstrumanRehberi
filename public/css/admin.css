@@ -1,0 +1,48 @@
+/* Yönetim paneli stilleri */
+body {
+    background: #f4f5f7;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.admin-sidebar .nav-link.active {
+    background: #ffc107;
+    color: #212529 !important;
+}
+
+.admin-sidebar .nav-link:not(.active):hover {
+    background: rgba(255, 255, 255, .08);
+}
+
+.admin-main {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.ck-editor__editable {
+    min-height: 260px;
+}
+
+@media (max-width: 768px) {
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+}

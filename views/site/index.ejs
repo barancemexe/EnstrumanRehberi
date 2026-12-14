@@ -1,0 +1,70 @@
+<%- include("../partials/site/header") %>
+
+<section class="container mb-5">
+    <div class="hero rounded-4 p-5 text-white">
+        <h1 class="display-5 fw-bold">Doğru enstrümanı bul</h1>
+        <p class="lead col-lg-7">Elektro gitardan dijital piyanoya, bateriye kadar yüzlerce modelin teknik özelliklerini incele, karşılaştır, sana en uygun olanı seç.</p>
+        <form action="/urunler" method="get" class="row g-2 col-lg-7">
+            <div class="col-sm-8"><input type="search" name="q" class="form-control form-control-lg" placeholder="Örn: Stratocaster, 88 tuş..."></div>
+            <div class="col-sm-4"><button class="btn btn-warning btn-lg w-100"><i class="bi bi-search"></i> Ara</button></div>
+        </form>
+    </div>
+</section>
+
+<section class="container mb-5">
+    <h2 class="h4 mb-3">Kategoriler</h2>
+    <div class="row g-3">
+        <% categories.forEach(c => { %>
+            <div class="col-6 col-md-3">
+                <a href="/kategori/<%= c.slug %>" class="card h-100 text-center text-decoration-none category-card shadow-sm">
+                    <div class="card-body">
+                        <i class="bi <%= c.icon %> display-5 text-warning"></i>
+                        <h3 class="h6 mt-2 mb-1 text-dark"><%= c.name %></h3>
+                        <small class="text-muted"><%= c.get("productCount") %> ürün</small>
+                    </div>
+                </a>
+            </div>
+        <% }) %>
+    </div>
+</section>
+
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Öne Çıkan Enstrümanlar</h2>
+        <a href="/urunler" class="btn btn-outline-dark btn-sm">Tümünü Gör</a>
+    </div>
+    <% if (products.length === 0) { %>
+        <div class="alert alert-light border">Henüz ürün eklenmemiş. Yönetim panelinden ürün ekleyebilirsiniz.</div>
+    <% } else { %>
+        <div class="row g-3">
+            <% products.forEach(p => { %>
+                <div class="col-6 col-md-4 col-lg-3"><%- include("../partials/site/product-card", { product: p }) %></div>
+            <% }) %>
+        </div>
+    <% } %>
+</section>
+
+<% if (latestNews.length) { %>
+<section class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Son Haberler ve Rehberler</h2>
+        <a href="/haberler" class="btn btn-outline-dark btn-sm">Tüm Haberler</a>
+    </div>
+    <div class="row g-3">
+        <% latestNews.forEach(n => { %>
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <% if (n.image) { %><img src="<%= n.image %>" class="card-img-top object-fit-cover" style="height:180px" alt="<%= n.title %>"><% } %>
+                    <div class="card-body">
+                        <small class="text-muted"><%= formatDate(n.createdAt) %></small>
+                        <h3 class="h6 mt-1"><a href="/haber/<%= n.slug %>" class="stretched-link text-decoration-none text-dark"><%= n.title %></a></h3>
+                        <p class="small text-muted mb-0"><%= n.summary %></p>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</section>
+<% } %>
+
+<%- include("../partials/site/footer") %>

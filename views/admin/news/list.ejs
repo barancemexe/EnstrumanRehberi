@@ -1,0 +1,35 @@
+<%- include("../../partials/admin/header") %>
+
+<div class="d-flex justify-content-end mb-3">
+    <a href="/admin/haberler/ekle" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Haber Ekle</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Başlık</th><th>Yazar</th><th>Tarih</th><th>Durum</th><th>Okunma</th><th class="text-end">İşlemler</th></tr>
+            </thead>
+            <tbody>
+                <% newsList.forEach(n => { %>
+                    <tr>
+                        <td><%= n.title %><div class="small text-muted"><code>/haber/<%= n.slug %></code></div></td>
+                        <td class="small"><%= n.user ? n.user.name + " " + n.user.surname : "-" %></td>
+                        <td class="small"><%= formatDate(n.createdAt) %></td>
+                        <td><span class="badge <%= n.isActive ? 'text-bg-success' : 'text-bg-secondary' %>"><%= n.isActive ? 'Yayında' : 'Taslak' %></span></td>
+                        <td><%= n.viewCount %></td>
+                        <td class="text-end text-nowrap">
+                            <a href="/haber/<%= n.slug %>" target="_blank" class="btn btn-sm btn-outline-secondary" title="Sitede gör"><i class="bi bi-eye"></i></a>
+                            <a href="/admin/haberler/<%= n.id %>/duzenle" class="btn btn-sm btn-outline-primary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                            <%- include("../../partials/admin/delete-button", { action: `/admin/haberler/${n.id}/sil`, label: n.title }) %>
+                        </td>
+                    </tr>
+                <% }) %>
+                <% if (!newsList.length) { %><tr><td colspan="6" class="text-center text-muted">Henüz haber yok.</td></tr><% } %>
+            </tbody>
+        </table>
+    </div>
+</div>
+<%- include("../../partials/pagination") %>
+
+<%- include("../../partials/admin/footer") %>
