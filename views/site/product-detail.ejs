@@ -8,6 +8,7 @@
     <nav aria-label="breadcrumb" class="pt-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+            <% if (product.category.parent) { %><li class="breadcrumb-item"><a href="/kategori/<%= product.category.parent.slug %>"><%= product.category.parent.name %></a></li><% } %>
             <li class="breadcrumb-item"><a href="/kategori/<%= product.category.slug %>"><%= product.category.name %></a></li>
             <li class="breadcrumb-item active"><%= product.brand.name %> <%= product.name %></li>
         </ol>

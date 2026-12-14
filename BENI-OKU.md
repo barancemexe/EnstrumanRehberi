@@ -78,10 +78,29 @@ EnstrumanRehberi/
 | CSRF | `middleware/csrf.js` + formlardaki `<input type="hidden" name="_csrf">` |
 | Slugify | `helpers/slugfield.js`, `helpers/uniqueSlug.js` |
 
+## Admin girişi
+
+Admin e-posta ve şifresi `.env` dosyasındaki `ADMIN_EMAIL` ve `ADMIN_PASSWORD` satırlarındadır.
+Görmek için proje klasöründe PowerShell'de: `Select-String -Path .env -Pattern 'ADMIN_'`
+Giriş adresi: <http://localhost:3000/admin> (giriş yapılmamışsa otomatik olarak giriş sayfasına yönlendirir).
+Şifreyi değiştirmek için: Admin paneli → Kullanıcılar → kendi satırınızda Düzenle → Yeni Şifre.
+
+## Kategori yapısı
+
+Kategoriler iki seviyelidir (`categories.parentId`): 6 ana grup ve 21 alt kategori.
+Telli (elektro, akustik, klasik gitar, bas, ukulele) · Yaylı (keman) · Tuşlu (dijital piyano, synthesizer) ·
+Vurmalı (bateri, cajon) · Üflemeli (saksafon, klarnet, flüt, trompet) ·
+Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo, amfi).
+Ürünler alt kategorilere eklenir; ana grup seçilince altındaki tüm ürünler listelenir (`helpers/categoryTree.js`).
+
 ## Örnek içerik (seed)
 
-İlk çalıştırmada `models/dummy-data.js`, `models/seed-content.js` dosyasındaki verileri veri tabanına yükler:
-14 marka, 4 kategoride 20 ürün (teknik özellikler, artı/eksi, açıklama), 5 rehber yazısı ve 4 galeri albümü.
+İlk kurulumda (ürün tablosu boşken) `models/dummy-data.js`, `models/seed-content.js` ve
+`models/seed-content-extra.js` dosyalarındaki verileri yükler: 29 marka, 21 kategoride 46 ürün,
+7 rehber yazısı ve kategori başına bir galeri albümü.
+
+Sonradan eklenen örnek içeriği var olan veri tabanına eklemek için: **`npm run seed`**
+(sadece eksik kayıtları ekler, var olanlara dokunmaz).
 
 - **Ürün fotoğrafları:** `public/img/products/<urun-slug>-1.jpg` ana görseldir, `-2`, `-3` ... ürün galerisine eklenir.
   Fotoğraflar markaların resmî sitelerinden alınmıştır (telif hakları ilgili markalara aittir, ders projesi amaçlı kullanılmaktadır).

@@ -4,15 +4,23 @@
    const cover = category.image || (products.find(p => p.mainImage) || {}).mainImage; %>
 
 <div class="container">
-    <section class="cat-hero mt-2 mb-5">
+    <nav aria-label="breadcrumb" class="pt-2">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+            <% if (category.parent) { %><li class="breadcrumb-item"><a href="/kategori/<%= category.parent.slug %>"><%= category.parent.name %></a></li><% } %>
+            <li class="breadcrumb-item active"><%= category.name %></li>
+        </ol>
+    </nav>
+
+    <section class="cat-hero mb-5">
         <div class="row g-0 align-items-stretch">
             <div class="col-lg-7 p-4 p-lg-5">
-                <span class="kicker"><i class="bi <%= category.icon %>"></i> Kategori</span>
+                <span class="kicker"><i class="bi <%= category.icon %>"></i> <%= isGroup ? "Ana kategori" : (category.parent ? category.parent.name : "Kategori") %></span>
                 <h1 class="display-5 mb-3"><%= category.name %></h1>
                 <% if (paragraphs.length) { %><p class="lead mb-4"><%= paragraphs[0] %></p><% } %>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="/urunler?kategori=<%= category.slug %>" class="btn btn-brass"><i class="bi bi-funnel"></i> Filtreleyerek incele</a>
-                    <span class="btn btn-outline-light disabled border-secondary"><%= products.length %> model</span>
+                    <span class="btn btn-outline-light disabled border-secondary"><%= products.length %> ürün<%= isGroup ? " · " + subcategories.length + " alt kategori" : "" %></span>
                 </div>
             </div>
             <% if (cover) { %>
@@ -23,7 +31,29 @@
         </div>
     </section>
 
-    <% if (paragraphs.length > 1) { %>
+    <%# Ana grup sayfası: alt kategori kartları %>
+    <% if (isGroup) { %>
+        <span class="kicker">Alt kategoriler</span>
+        <h2 class="h3 mb-4"><%= category.name %> içinde neler var?</h2>
+        <div class="row g-4 mb-5">
+            <% subcategories.forEach(c => { %>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <a href="/kategori/<%= c.slug %>" class="category-tile">
+                        <div class="tile-img">
+                            <% if (c.cover) { %><img src="<%= c.cover %>" alt="<%= c.name %>" loading="lazy"><% } else { %><i class="bi <%= c.icon %> display-4 text-brass"></i><% } %>
+                        </div>
+                        <div class="tile-body">
+                            <div>
+                                <h3 class="h6 mb-0"><%= c.name %></h3>
+                                <small class="text-muted"><%= c.productCount %> ürün</small>
+                            </div>
+                            <span class="tile-arrow"><i class="bi bi-arrow-up-right"></i></span>
+                        </div>
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    <% } else if (paragraphs.length > 1) { %>
         <div class="row mb-5">
             <div class="col-lg-8">
                 <span class="kicker">Satın alma rehberi</span>
@@ -35,8 +65,8 @@
         </div>
     <% } %>
 
-    <span class="kicker">Modeller</span>
-    <h2 class="h3 mb-4">Bu kategorideki enstrümanlar</h2>
+    <span class="kicker">Ürünler</span>
+    <h2 class="h3 mb-4"><%= isGroup ? "Bu gruptaki tüm ürünler" : "Bu kategorideki ürünler" %></h2>
     <% if (products.length === 0) { %>
         <div class="empty-state"><i class="bi bi-boxes"></i><p class="mt-2 mb-0">Bu kategoride henüz ürün yok.</p></div>
     <% } else { %>

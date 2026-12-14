@@ -1,70 +1,150 @@
 <%- include("../partials/site/header") %>
 
+<%
+    // Kategori linkleri arama ve sıralamayı korusun (marka filtresi kategoriye göre değiştiği için sıfırlanır)
+    const catUrl = (slug) => {
+        const params = new URLSearchParams();
+        if (slug) params.set("kategori", slug);
+        if (filters.q) params.set("q", filters.q);
+        if (filters.sirala !== "akilli") params.set("sirala", filters.sirala);
+        const qs = params.toString();
+        return "/urunler" + (qs ? "?" + qs : "");
+    };
+    const totalCount = tree.reduce((s, g) => s + g.productCount, 0);
+    const hasOtherFilters = filters.marka.length || filters.seviye.length || filters.minFiyat !== null || filters.maxFiyat !== null;
+%>
+
 <div class="container">
     <div class="page-head">
-        <span class="kicker">Katalog</span>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/urunler">Tüm Enstrümanlar</a></li>
+                <% if (activeCategory && activeCategory.parentId) { const g = tree.find(x => x.id === activeCategory.parentId); if (g) { %>
+                    <li class="breadcrumb-item"><a href="<%= catUrl(g.slug) %>"><%= g.name %></a></li>
+                <% } } %>
+                <% if (activeCategory) { %><li class="breadcrumb-item active"><%= activeCategory.name %></li><% } %>
+            </ol>
+        </nav>
         <h1 class="mb-1"><%= title %></h1>
-        <p class="text-muted mb-3"><%= pagination.total %> model listeleniyor</p>
-        <div class="cat-pills">
-            <a href="/urunler" class="<%= !filters.kategori ? 'active' : '' %>">Tümü</a>
-            <% categories.forEach(c => { %>
-                <a href="/urunler?kategori=<%= c.slug %>" class="<%= filters.kategori === c.slug ? 'active' : '' %>"><%= c.name %></a>
-            <% }) %>
-        </div>
+        <p class="text-muted mb-0"><%= pagination.total %> ürün listeleniyor</p>
     </div>
 
     <div class="row g-4">
-        <%# --- Filtre paneli (GET formu: filtreler adres çubuğunda görünür, link paylaşılabilir) --- %>
+        <%# ------------------------------------------------------------------
+            Filtre paneli (roll-up): her bölüm <details> ile açılıp kapanır.
+            Kategoriler bölümü ana grup > alt kategori ağacıdır.
+            GET formu kullanıldığı için seçilen filtreler adres çubuğunda görünür.
+        ------------------------------------------------------------------ %>
         <aside class="col-lg-3">
-            <form action="/urunler" method="get" class="filter-card">
-                <input type="hidden" name="kategori" value="<%= filters.kategori %>">
+            <div class="filter-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold"><i class="bi bi-funnel"></i> Filtreler</span>
+                    <% if (filters.kategori || filters.q || hasOtherFilters) { %><a href="/urunler" class="small">Tümünü temizle</a><% } %>
+                </div>
 
-                <div class="filter-title">Arama</div>
-                <input type="search" class="form-control form-control-sm" name="q" value="<%= filters.q %>" placeholder="Model, marka..." aria-label="Arama">
-                <hr>
+                <%# --- Kategori ağacı --- %>
+                <details class="filter-section" open>
+                    <summary>Kategoriler</summary>
+                    <ul class="cat-tree">
+                        <li>
+                            <a href="<%= catUrl('') %>" class="cat-link <%= !filters.kategori ? 'active' : '' %>">
+                                <span>Tüm enstrümanlar</span><span class="count"><%= totalCount %></span>
+                            </a>
+                        </li>
+                        <% tree.forEach(g => { %>
+                            <li>
+                                <details class="cat-group" <%= openGroupId === g.id ? 'open' : '' %>>
+                                    <summary>
+                                        <i class="bi <%= g.icon %> text-brass"></i>
+                                        <span class="flex-grow-1"><%= g.name %></span>
+                                        <span class="count"><%= g.productCount %></span>
+                                    </summary>
+                                    <ul>
+                                        <li>
+                                            <a href="<%= catUrl(g.slug) %>" class="cat-link <%= filters.kategori === g.slug ? 'active' : '' %>">
+                                                <span>Tümü</span><span class="count"><%= g.productCount %></span>
+                                            </a>
+                                        </li>
+                                        <% g.children.forEach(c => { %>
+                                            <li>
+                                                <a href="<%= catUrl(c.slug) %>" class="cat-link <%= filters.kategori === c.slug ? 'active' : '' %> <%= c.productCount === 0 ? 'is-empty' : '' %>">
+                                                    <span><%= c.name %></span><span class="count"><%= c.productCount %></span>
+                                                </a>
+                                            </li>
+                                        <% }) %>
+                                    </ul>
+                                </details>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </details>
 
-                <% if (brands.length) { %>
-                    <div class="filter-title">Marka</div>
-                    <div class="filter-scroll">
-                        <% brands.forEach(b => { %>
+                <form action="/urunler" method="get">
+                    <input type="hidden" name="kategori" value="<%= filters.kategori %>">
+
+                    <details class="filter-section" open>
+                        <summary>Arama</summary>
+                        <input type="search" class="form-control form-control-sm" name="q" value="<%= filters.q %>" placeholder="Model, marka..." aria-label="Arama">
+                    </details>
+
+                    <% if (brands.length) { %>
+                        <details class="filter-section" <%= filters.marka.length || brands.length <= 8 ? 'open' : '' %>>
+                            <summary>Marka <% if (filters.marka.length) { %><span class="badge rounded-pill text-bg-warning ms-1"><%= filters.marka.length %></span><% } %></summary>
+                            <div class="filter-scroll">
+                                <% brands.forEach(b => { %>
+                                    <div class="form-check d-flex justify-content-between">
+                                        <span>
+                                            <input class="form-check-input" type="checkbox" name="marka" value="<%= b.slug %>" id="marka-<%= b.id %>" <%= filters.marka.includes(b.slug) ? 'checked' : '' %>>
+                                            <label class="form-check-label small" for="marka-<%= b.id %>"><%= b.name %></label>
+                                        </span>
+                                        <span class="count small"><%= b.count %></span>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </details>
+                    <% } %>
+
+                    <details class="filter-section" <%= filters.seviye.length ? 'open' : '' %>>
+                        <summary>Seviye <% if (filters.seviye.length) { %><span class="badge rounded-pill text-bg-warning ms-1"><%= filters.seviye.length %></span><% } %></summary>
+                        <% levels.forEach((l, i) => { %>
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="marka" value="<%= b.slug %>" id="marka-<%= b.id %>" <%= filters.marka.includes(b.slug) ? 'checked' : '' %>>
-                                <label class="form-check-label small" for="marka-<%= b.id %>"><%= b.name %></label>
+                                <input class="form-check-input" type="checkbox" name="seviye" value="<%= l %>" id="seviye-<%= i %>" <%= filters.seviye.includes(l) ? 'checked' : '' %>>
+                                <label class="form-check-label small" for="seviye-<%= i %>"><%= l %></label>
                             </div>
                         <% }) %>
-                    </div>
-                    <hr>
-                <% } %>
+                    </details>
 
-                <div class="filter-title">Seviye</div>
-                <% levels.forEach((l, i) => { %>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="seviye" value="<%= l %>" id="seviye-<%= i %>" <%= filters.seviye.includes(l) ? 'checked' : '' %>>
-                        <label class="form-check-label small" for="seviye-<%= i %>"><%= l %></label>
-                    </div>
-                <% }) %>
-                <hr>
+                    <details class="filter-section" <%= filters.minFiyat !== null || filters.maxFiyat !== null ? 'open' : '' %>>
+                        <summary>Fiyat aralığı (₺)</summary>
+                        <div class="d-flex gap-2">
+                            <input type="number" min="0" step="100" class="form-control form-control-sm" name="minFiyat" placeholder="En az" value="<%= filters.minFiyat ?? '' %>" aria-label="En az fiyat">
+                            <input type="number" min="0" step="100" class="form-control form-control-sm" name="maxFiyat" placeholder="En çok" value="<%= filters.maxFiyat ?? '' %>" aria-label="En çok fiyat">
+                        </div>
+                    </details>
 
-                <div class="filter-title">Fiyat aralığı (₺)</div>
-                <div class="d-flex gap-2">
-                    <input type="number" min="0" step="1000" class="form-control form-control-sm" name="minFiyat" placeholder="En az" value="<%= filters.minFiyat ?? '' %>" aria-label="En az fiyat">
-                    <input type="number" min="0" step="1000" class="form-control form-control-sm" name="maxFiyat" placeholder="En çok" value="<%= filters.maxFiyat ?? '' %>" aria-label="En çok fiyat">
-                </div>
-                <hr>
+                    <details class="filter-section" open>
+                        <summary>Sıralama</summary>
+                        <select class="form-select form-select-sm" name="sirala" aria-label="Sıralama">
+                            <% Object.entries(sortOptions).forEach(([key, opt]) => { %>
+                                <option value="<%= key %>" <%= filters.sirala === key ? 'selected' : '' %>><%= opt.label %></option>
+                            <% }) %>
+                        </select>
+                    </details>
 
-                <div class="filter-title">Sıralama</div>
-                <select class="form-select form-select-sm mb-3" name="sirala" aria-label="Sıralama">
-                    <% Object.entries(sortOptions).forEach(([key, opt]) => { %>
-                        <option value="<%= key %>" <%= filters.sirala === key ? 'selected' : '' %>><%= opt.label %></option>
-                    <% }) %>
-                </select>
-
-                <button class="btn btn-ink w-100">Filtrele</button>
-                <a href="/urunler<%= filters.kategori ? '?kategori=' + filters.kategori : '' %>" class="btn btn-link btn-sm w-100 text-muted">Filtreleri temizle</a>
-            </form>
+                    <button class="btn btn-ink w-100 mt-3">Filtrele</button>
+                </form>
+            </div>
         </aside>
 
         <section class="col-lg-9">
+            <% if (activeCategory && !activeCategory.parentId) { const g = tree.find(x => x.id === activeCategory.id); if (g) { %>
+                <div class="cat-pills mb-4">
+                    <% g.children.forEach(c => { %>
+                        <a href="<%= catUrl(c.slug) %>"><%= c.name %> <span class="text-muted">(<%= c.productCount %>)</span></a>
+                    <% }) %>
+                </div>
+            <% } } %>
+
             <% if (products.length === 0) { %>
                 <div class="empty-state">
                     <i class="bi bi-search"></i>

@@ -13,8 +13,8 @@
             <div class="col-6 col-lg-2">
                 <h6 class="mb-3">Kategoriler</h6>
                 <ul class="list-unstyled small d-grid gap-2">
-                    <% (locals.navCategories || []).forEach(c => { %>
-                        <li><a href="/kategori/<%= c.slug %>"><%= c.name %></a></li>
+                    <% (locals.navTree || []).forEach(g => { %>
+                        <li><a href="/kategori/<%= g.slug %>"><%= g.name %></a></li>
                     <% }) %>
                 </ul>
             </div>

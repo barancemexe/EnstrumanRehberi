@@ -44,7 +44,7 @@
         </div>
         <div class="row g-4">
             <% categories.forEach(c => { %>
-                <div class="col-6 col-lg-3">
+                <div class="col-6 col-lg-4">
                     <a href="/kategori/<%= c.slug %>" class="category-tile">
                         <div class="tile-img">
                             <% if (c.get("coverImage")) { %>
@@ -56,7 +56,7 @@
                         <div class="tile-body">
                             <div>
                                 <h3><%= c.name %></h3>
-                                <small class="text-muted"><%= c.get("productCount") %> model</small>
+                                <small class="text-muted"><%= c.get("childCount") %> alt kategori · <%= c.get("productCount") %> ürün</small>
                             </div>
                             <span class="tile-arrow"><i class="bi bi-arrow-up-right"></i></span>
                         </div>

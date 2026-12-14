@@ -115,7 +115,7 @@ exports.post_create = async (req, res, next) => {
         const errors = validate(data);
         if (errors.length) {
             deleteUploaded(req);
-            return renderForm(res, { title: "Ürün Ekle", item: data, specs, action: "/admin/urunler/ekle", errors, status: 400 });
+            return await renderForm(res, { title: "Ürün Ekle", item: data, specs, action: "/admin/urunler/ekle", errors, status: 400 });
         }
 
         data.slug = await uniqueSlug(Product, data.name);
@@ -176,7 +176,7 @@ exports.post_edit = async (req, res, next) => {
         const errors = validate(data);
         if (errors.length) {
             deleteUploaded(req);
-            return renderForm(res, {
+            return await renderForm(res, {
                 title: "Ürün Düzenle", item: { ...product.get(), ...data }, specs, images: product.images,
                 action: `/admin/urunler/${product.id}/duzenle`, errors, status: 400
             });

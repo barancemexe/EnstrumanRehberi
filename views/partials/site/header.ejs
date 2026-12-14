@@ -27,13 +27,23 @@
             <ul class="navbar-nav me-auto ms-lg-3">
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle <%= path.startsWith('/kategori') ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown">Kategoriler</a>
-                    <ul class="dropdown-menu">
-                        <% (locals.navCategories || []).forEach(c => { %>
-                            <li><a class="dropdown-item" href="/kategori/<%= c.slug %>"><i class="bi <%= c.icon %> me-2 text-brass"></i><%= c.name %></a></li>
-                        <% }) %>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="/urunler">Tüm Enstrümanlar</a></li>
-                    </ul>
+                    <%# Mega menü: her ana grup bir sütun, altında alt kategoriler %>
+                    <div class="dropdown-menu mega-menu">
+                        <div class="row g-3">
+                            <% (locals.navTree || []).forEach(g => { %>
+                                <div class="col-6 col-lg-4">
+                                    <h6><a href="/kategori/<%= g.slug %>"><i class="bi <%= g.icon %> me-1"></i><%= g.name %></a></h6>
+                                    <% g.children.forEach(c => { %>
+                                        <a class="dropdown-item d-flex justify-content-between" href="/kategori/<%= c.slug %>">
+                                            <span><%= c.name %></span><small class="text-muted"><%= c.productCount %></small>
+                                        </a>
+                                    <% }) %>
+                                </div>
+                            <% }) %>
+                        </div>
+                        <hr class="dropdown-divider">
+                        <a class="dropdown-item fw-semibold" href="/urunler">Tüm enstrümanları gör <i class="bi bi-arrow-right"></i></a>
+                    </div>
                 </li>
                 <li class="nav-item"><a class="nav-link <%= path.startsWith('/urun') ? 'active' : '' %>" href="/urunler">Enstrümanlar</a></li>
                 <li class="nav-item"><a class="nav-link <%= path.startsWith('/haber') ? 'active' : '' %>" href="/haberler">Rehber</a></li>

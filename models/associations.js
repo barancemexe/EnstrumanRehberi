@@ -25,6 +25,11 @@ const Visitor = require("./visitor");
 Role.hasMany(User, { foreignKey: { name: "roleId", allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 User.belongsTo(Role, { foreignKey: { name: "roleId", allowNull: false } });
 
+// Kategori hiyerarşisi (kendi kendine ilişki): "Telli Çalgılar" -> "Elektro Gitar", "Bas Gitar" ...
+// Ana gruplarda parentId NULL, alt kategorilerde ana grubun id'si vardır.
+Category.hasMany(Category, { as: "children", foreignKey: { name: "parentId", allowNull: true }, onDelete: "RESTRICT" });
+Category.belongsTo(Category, { as: "parent", foreignKey: { name: "parentId", allowNull: true } });
+
 // Kategori 1 - N Ürün
 Category.hasMany(Product, { foreignKey: { name: "categoryId", allowNull: false }, onDelete: "RESTRICT", onUpdate: "RESTRICT" });
 Product.belongsTo(Category, { foreignKey: { name: "categoryId", allowNull: false } });

@@ -12,6 +12,14 @@
                 <input type="text" class="form-control" id="name" name="name" value="<%= item.name || '' %>" required maxlength="100">
                 <div class="form-text">URL (slug) bu isimden otomatik oluşturulur.</div>
             </div>
+            <div class="col-md-6">
+                <label class="form-label" for="parentId">Üst Kategori</label>
+                <select class="form-select" id="parentId" name="parentId">
+                    <option value="">— Yok (bu bir ana grup) —</option>
+                    <% groups.forEach(g => { %><option value="<%= g.id %>" <%= item.parentId == g.id ? 'selected' : '' %>><%= g.name %></option><% }) %>
+                </select>
+                <div class="form-text">Ürünler alt kategorilere eklenir. Ana grup seçilirse bu kategori onun altında listelenir.</div>
+            </div>
             <div class="col-md-3">
                 <label class="form-label" for="icon">İkon</label>
                 <input type="text" class="form-control" id="icon" name="icon" value="<%= item.icon || 'bi-music-note-beamed' %>">

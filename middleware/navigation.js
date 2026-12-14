@@ -1,16 +1,15 @@
-// Üst menüdeki kategori listesini veri tabanından çekip tüm sayfalara gönderir.
-const Category = require("../models/category");
+// Üst menüdeki kategori ağacını (ana gruplar + alt kategoriler) veri tabanından çekip tüm sayfalara gönderir.
+const { getTree } = require("../helpers/categoryTree");
 
 module.exports = async (req, res, next) => {
     if (req.method !== "GET") return next();
     try {
-        res.locals.navCategories = await Category.findAll({
-            attributes: ["name", "slug", "icon"],
-            order: [["sortOrder", "ASC"], ["name", "ASC"]],
-            raw: true
-        });
+        res.locals.navTree = await getTree();
+        // Düz liste (alt kategoriler): footer ve eski kullanımlar için
+        res.locals.navCategories = res.locals.navTree.flatMap(g => g.children);
     } catch (err) {
         console.error("Menü kategorileri alınamadı:", err.message);
+        res.locals.navTree = [];
         res.locals.navCategories = [];
     }
     next();

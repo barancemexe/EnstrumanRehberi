@@ -9,6 +9,7 @@ const path = require("path");
 // --- Veri tabanı ve modeller
 const db = require("./data/db");
 const createDatabase = require("./data/createDatabase");
+const migrate = require("./data/migrate");
 require("./models/associations"); // tüm modeller ve aralarındaki ilişkiler
 const dummyData = require("./models/dummy-data");
 
@@ -60,6 +61,7 @@ app.use(errorController.handleError);
         await createDatabase();                                    // veri tabanı yoksa oluştur
         await db.connect();                                        // bağlantıyı test et
         await db.sync({ alter: process.env.DB_SYNC_ALTER === "true" }); // modellere göre tabloları oluştur
+        await migrate();                                           // var olan tablolara yeni sütunları ekle
         await dummyData();                                         // tablolar boşsa ilk verileri ekle
 
         const port = process.env.PORT || 3000;

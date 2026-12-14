@@ -1,17 +1,22 @@
-// Başlangıç verileri (seed). Tablolar boşsa ilk kayıtları ekler.
-// Hocanın örneğindeki dummy-data.js ile aynı mantık: önce count(), 0 ise ekle.
+// Başlangıç verileri (seed).
+// Hocanın örneğindeki dummy-data.js ile aynı mantık: kayıt yoksa ekle.
+//
+//  - populate()     : Uygulama her açıldığında çalışır. Roller ve admin yoksa ekler.
+//                     Ürün tablosu tamamen boşsa (ilk kurulum) örnek kataloğu da yükler.
+//  - seedContent()  : "npm run seed" komutuyla çalışır. Veri tabanında OLMAYAN kategori, marka,
+//                     ürün, haber ve albümleri ekler. Var olan kayıtlara dokunmaz.
 const fs = require("fs");
 const path = require("path");
 const bcrypt = require("bcrypt");
-const db = require("../data/db");
 const {
     Role, User, Category, Brand, Product, ProductSpec, ProductImage, News, GalleryAlbum, GalleryImage
 } = require("./associations");
 const slugField = require("../helpers/slugfield");
 const ROLES = require("../helpers/roles");
-const content = require("./seed-content");
+const base = require("./seed-content");
+const extra = require("./seed-content-extra");
 
-// Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg, -2.png ... (1 numaralı ana görseldir)
+// Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg (ana görsel), -2, -3 ... (galeri)
 const PRODUCT_IMAGE_DIR = path.join(__dirname, "..", "public", "img", "products");
 
 function productImages(slug) {
@@ -23,14 +28,12 @@ function productImages(slug) {
         .map(x => `/static/img/products/${x.file}`);
 }
 
-async function seedUsersAndCategories() {
-    // 1) Roller
+// ---------------------------------------------------------------- roller ve admin
+async function seedUsers() {
     if (await Role.count() === 0) {
         await Role.bulkCreate([{ name: ROLES.ADMIN }, { name: ROLES.EDITOR }, { name: ROLES.MEMBER }]);
         console.log("Roller eklendi.");
     }
-
-    // 2) İlk admin kullanıcısı (bilgiler .env dosyasından okunur)
     if (await User.count() === 0) {
         const adminRole = await Role.findOne({ where: { name: ROLES.ADMIN } });
         await User.create({
@@ -42,126 +45,147 @@ async function seedUsersAndCategories() {
         });
         console.log("Admin kullanıcısı oluşturuldu:", process.env.ADMIN_EMAIL);
     }
-
-    // 3) Kategoriler
-    if (await Category.count() === 0) {
-        const categories = [
-            { name: "Elektro Gitar", icon: "bi-lightning-charge" },
-            { name: "Akustik Gitar", icon: "bi-music-note-beamed" },
-            { name: "Dijital Piyano", icon: "bi-music-note-list" },
-            { name: "Bateri", icon: "bi-record-circle" }
-        ];
-        await Category.bulkCreate(categories.map((c, i) => ({ ...c, slug: slugField(c.name), sortOrder: i + 1 })));
-        console.log("Kategoriler eklendi.");
-    }
-
-    // Kategori tanıtım yazısı boşsa doldur
-    for (const [slug, description] of Object.entries(content.categoryDescriptions)) {
-        await Category.update({ description }, { where: { slug, description: null } });
-    }
 }
 
-async function seedCatalog() {
-    // Ürün ve marka tabloları tamamen boşsa örnek katalog eklenir
-    if (await Brand.count() > 0 || await Product.count() > 0) return;
+// ---------------------------------------------------------------- kategori ağacı
+async function seedCategories() {
+    let added = 0;
+    for (const [gi, group] of extra.categoryTree.entries()) {
+        // Ana grup (parentId = NULL)
+        const [parent, createdGroup] = await Category.findOrCreate({
+            where: { slug: slugField(group.name) },
+            defaults: { name: group.name, icon: group.icon, description: group.description, sortOrder: gi + 1 }
+        });
+        if (createdGroup) added++;
 
-    await db.transaction(async (t) => {
-        const brands = await Brand.bulkCreate(
-            content.brands.map(b => ({ ...b, slug: slugField(b.name) })),
-            { transaction: t }
-        );
-        const brandId = Object.fromEntries(brands.map(b => [b.name, b.id]));
-        const categoryId = Object.fromEntries((await Category.findAll({ transaction: t })).map(c => [c.slug, c.id]));
+        for (const [ci, child] of group.children.entries()) {
+            const slug = slugField(child.name);
+            const [category, created] = await Category.findOrCreate({
+                where: { slug },
+                defaults: { name: child.name, icon: child.icon, sortOrder: ci + 1 }
+            });
+            if (created) added++;
 
-        for (const p of content.products) {
-            const slug = slugField(`${p.brand} ${p.name}`);
-            const images = productImages(slug);
-
-            const product = await Product.create({
-                name: p.name,
-                slug,
-                summary: p.summary,
-                description: p.description,
-                level: p.level,
-                minPrice: p.minPrice,
-                maxPrice: p.maxPrice,
-                pros: p.pros,
-                cons: p.cons,
-                isActive: true,
-                isFeatured: !!p.isFeatured,
-                manufacturerUrl: content.brands.find(b => b.name === p.brand).website,
-                mainImage: images[0] || null,
-                categoryId: categoryId[p.category],
-                brandId: brandId[p.brand]
-            }, { transaction: t });
-
-            const specs = [...p.specs, ["Renk", p.finish]];
-            await ProductSpec.bulkCreate(
-                specs.map(([name, value], i) => ({ name, value, sortOrder: i, productId: product.id })),
-                { transaction: t }
-            );
-
-            // 2., 3. ... fotoğraflar ürün galerisine eklenir
-            if (images.length > 1) {
-                await ProductImage.bulkCreate(
-                    images.slice(1).map((imgPath, i) => ({ path: imgPath, sortOrder: i, productId: product.id })),
-                    { transaction: t }
-                );
-            }
+            // Var olan kategoriyi gruba bağla, açıklaması boşsa doldur
+            const description = category.description || child.description || base.categoryDescriptions[slug] || null;
+            await category.update({ parentId: parent.id, description, sortOrder: ci + 1 });
         }
-    });
-    console.log(`Örnek katalog eklendi: ${content.brands.length} marka, ${content.products.length} ürün.`);
+    }
+    if (added) console.log(`${added} kategori eklendi.`);
 }
 
+// ---------------------------------------------------------------- markalar ve ürünler
+async function seedCatalog() {
+    const allBrands = [...base.brands, ...extra.brands];
+    for (const b of allBrands) {
+        await Brand.findOrCreate({ where: { slug: slugField(b.name) }, defaults: { ...b, slug: slugField(b.name) } });
+    }
+
+    const brandId = Object.fromEntries((await Brand.findAll()).map(b => [b.name, b.id]));
+    const categoryId = Object.fromEntries((await Category.findAll()).map(c => [c.slug, c.id]));
+    const brandWebsite = Object.fromEntries(allBrands.map(b => [b.name, b.website]));
+
+    let added = 0;
+    for (const p of [...base.products, ...extra.products]) {
+        const slug = slugField(`${p.brand} ${p.name}`);
+        if (await Product.findOne({ where: { slug }, attributes: ["id"] })) continue; // zaten var
+
+        const images = productImages(slug);
+        const product = await Product.create({
+            name: p.name,
+            slug,
+            summary: p.summary,
+            description: p.description,
+            level: p.level,
+            minPrice: p.minPrice,
+            maxPrice: p.maxPrice,
+            pros: p.pros,
+            cons: p.cons,
+            isActive: true,
+            isFeatured: !!p.isFeatured,
+            manufacturerUrl: brandWebsite[p.brand] || null,
+            mainImage: images[0] || null,
+            categoryId: categoryId[p.category],
+            brandId: brandId[p.brand]
+        });
+
+        const specs = [...p.specs, ["Renk", p.finish]];
+        await ProductSpec.bulkCreate(specs.map(([name, value], i) => ({ name, value, sortOrder: i, productId: product.id })));
+
+        if (images.length > 1) {
+            await ProductImage.bulkCreate(images.slice(1).map((imgPath, i) => ({ path: imgPath, sortOrder: i, productId: product.id })));
+        }
+        added++;
+    }
+    if (added) console.log(`${added} ürün eklendi.`);
+}
+
+// ---------------------------------------------------------------- haberler
 async function seedNews() {
-    if (await News.count() > 0) return;
     const admin = await User.findOne({ include: { model: Role, where: { name: ROLES.ADMIN } } });
+    const all = [...base.news, ...extra.news];
     const now = Date.now();
-    // Haberler farklı tarihlerde eklenmiş gibi görünsün diye birer gün arayla tarihlenir
-    await News.bulkCreate(content.news.map((n, i) => ({
-        ...n,
-        slug: slugField(n.title),
-        isActive: true,
-        userId: admin ? admin.id : null,
-        createdAt: new Date(now - (content.news.length - i) * 24 * 60 * 60 * 1000),
-        updatedAt: new Date(now - (content.news.length - i) * 24 * 60 * 60 * 1000)
-    })));
-    console.log(`${content.news.length} haber eklendi.`);
+    let added = 0;
+    for (const [i, n] of all.entries()) {
+        const slug = slugField(n.title);
+        if (await News.findOne({ where: { slug }, attributes: ["id"] })) continue;
+        const date = new Date(now - (all.length - i) * 24 * 60 * 60 * 1000); // birer gün arayla
+        await News.create({ ...n, slug, isActive: true, userId: admin ? admin.id : null, createdAt: date, updatedAt: date });
+        added++;
+    }
+    if (added) console.log(`${added} haber eklendi.`);
 }
 
+// ---------------------------------------------------------------- galeri
+// Ürünü olan her kategori için, o kategorideki ürün fotoğraflarından bir albüm oluşturulur.
 async function seedGallery() {
-    if (await GalleryAlbum.count() > 0) return;
-    // Her kategori için o kategorideki ürün fotoğraflarından bir albüm oluşturulur
     const categories = await Category.findAll({
+        where: { parentId: { [require("sequelize").Op.ne]: null } },
         include: { model: Product, include: [{ model: Brand }, { model: ProductImage, as: "images" }] },
-        order: [["sortOrder", "ASC"]]
+        order: [["parentId", "ASC"], ["sortOrder", "ASC"]]
     });
+    let added = 0;
     for (const c of categories) {
+        const slug = slugField(`${c.name} fotograflari`);
+        if (await GalleryAlbum.findOne({ where: { slug }, attributes: ["id"] })) continue;
+
         const photos = [];
         c.products.forEach(p => {
-            if (p.mainImage) photos.push({ path: p.mainImage, caption: `${p.brand.name} ${p.name}` });
-            p.images.forEach(img => photos.push({ path: img.path, caption: `${p.brand.name} ${p.name}` }));
+            const caption = `${p.brand.name} ${p.name}`;
+            if (p.mainImage) photos.push({ path: p.mainImage, caption });
+            p.images.forEach(img => photos.push({ path: img.path, caption }));
         });
         if (photos.length === 0) continue;
+
         const album = await GalleryAlbum.create({
             title: `${c.name} Fotoğrafları`,
-            slug: slugField(`${c.name} fotograflari`),
-            description: `${c.name} kategorisindeki enstrümanların üretici fotoğrafları.`,
+            slug,
+            description: `${c.name} kategorisindeki ürünlerin üretici fotoğrafları.`,
             coverImage: photos[0].path,
             isActive: true
         });
         await GalleryImage.bulkCreate(photos.map((ph, i) => ({ ...ph, sortOrder: i, albumId: album.id })));
+        added++;
     }
-    console.log("Galeri albümleri eklendi.");
+    if (added) console.log(`${added} galeri albümü eklendi.`);
 }
 
-async function populate() {
-    await seedUsersAndCategories();
-    // .env içinde SEED_DEMO_CONTENT=false yapılırsa örnek içerik eklenmez
-    if (process.env.SEED_DEMO_CONTENT === "false") return;
+// npm run seed: eksik olan tüm örnek içeriği ekler
+async function seedContent() {
+    await seedUsers();
+    await seedCategories();
     await seedCatalog();
     await seedNews();
     await seedGallery();
 }
 
+// Uygulama açılışında çalışır
+async function populate() {
+    await seedUsers();
+    if (process.env.SEED_DEMO_CONTENT === "false") return;
+    // İlk kurulumda (hiç ürün yokken) örnek içeriğin tamamı yüklenir
+    if (await Product.count() === 0) await seedContent();
+}
+
 module.exports = populate;
+module.exports.seedContent = seedContent;

@@ -17,12 +17,14 @@ exports.index = async (req, res, next) => {
                 order: [["updatedAt", "DESC"]],
                 limit: 8
             }),
+            // Ana sayfada ana gruplar gösterilir. Ürün sayısı ve kapak görseli grubun alt kategorilerinden hesaplanır.
             Category.findAll({
+                where: { parentId: null },
                 attributes: {
                     include: [
-                        [db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true)"), "productCount"],
-                        // Kategori kartında gösterilecek görsel: kategorinin öne çıkan ürününün fotoğrafı
-                        [db.literal("(SELECT p.mainImage FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true AND p.mainImage IS NOT NULL ORDER BY p.isFeatured DESC, p.viewCount DESC LIMIT 1)"), "coverImage"]
+                        [db.literal("(SELECT COUNT(*) FROM products AS p JOIN categories AS c ON c.id = p.categoryId WHERE (c.parentId = category.id OR c.id = category.id) AND p.isActive = true)"), "productCount"],
+                        [db.literal("(SELECT p.mainImage FROM products AS p JOIN categories AS c ON c.id = p.categoryId WHERE (c.parentId = category.id OR c.id = category.id) AND p.isActive = true AND p.mainImage IS NOT NULL ORDER BY p.isFeatured DESC, p.viewCount DESC LIMIT 1)"), "coverImage"],
+                        [db.literal("(SELECT COUNT(*) FROM categories AS c WHERE c.parentId = category.id)"), "childCount"]
                     ]
                 },
                 order: [["sortOrder", "ASC"], ["name", "ASC"]]
@@ -32,7 +34,7 @@ exports.index = async (req, res, next) => {
                 order: [["createdAt", "DESC"]],
                 limit: 3
             }),
-            Promise.all([Product.count({ where: { isActive: true } }), Brand.count(), Category.count()])
+            Promise.all([Product.count({ where: { isActive: true } }), Brand.count(), Category.count({ where: { parentId: { [require("sequelize").Op.ne]: null } } })])
         ]);
 
         // Öne çıkan ürün seçilmemişse en son eklenen ürünler gösterilir

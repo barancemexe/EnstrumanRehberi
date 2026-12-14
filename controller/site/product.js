@@ -5,6 +5,7 @@ const {
     Product, Category, Brand, ProductSpec, ProductImage, Comment, User, Favorite
 } = require("../../models/associations");
 const paginate = require("../../helpers/pagination");
+const { getTree, idsForSlug } = require("../../helpers/categoryTree");
 const ROLES = require("../../helpers/roles");
 const { backUrl } = require("../../helpers/redirect");
 
@@ -57,7 +58,14 @@ exports.list = async (req, res, next) => {
         if (filters.minFiyat !== null) where.maxPrice = { [Op.gte]: filters.minFiyat };
         if (filters.maxFiyat !== null) where.minPrice = { [Op.lte]: filters.maxFiyat };
 
-        const categoryWhere = filters.kategori ? { slug: filters.kategori } : undefined;
+        // Kategori filtresi: ana grup seçildiyse (örn. "Üflemeli Çalgılar") tüm alt kategorileri kapsar
+        let activeCategory = null;
+        if (filters.kategori) {
+            const scope = await idsForSlug(filters.kategori);
+            activeCategory = scope.category;
+            where.categoryId = { [Op.in]: scope.ids.length ? scope.ids : [0] };
+        }
+        const categoryWhere = undefined;
         const brandWhere = filters.marka.length ? { slug: { [Op.in]: filters.marka } } : undefined;
 
         const total = await Product.count({
@@ -80,17 +88,33 @@ exports.list = async (req, res, next) => {
             offset: pagination.offset
         });
 
-        // Filtre panelindeki seçenekler
-        const [categories, brands] = await Promise.all([
-            Category.findAll({ order: [["sortOrder", "ASC"]], raw: true }),
-            Brand.findAll({ order: [["name", "ASC"]], raw: true })
+        // Filtre panelindeki seçenekler:
+        //  - kategori ağacı (ana grup > alt kategori, ürün sayılarıyla)
+        //  - sadece seçili kategoride ürünü olan markalar (GROUP BY ile ürün sayılarıyla)
+        const brandScope = { isActive: true };
+        if (where.categoryId) brandScope.categoryId = where.categoryId;
+        const [tree, brandRows] = await Promise.all([
+            getTree(),
+            Product.findAll({
+                attributes: ["brandId", [db.fn("COUNT", db.col("product.id")), "count"]],
+                where: brandScope,
+                include: { model: Brand, attributes: ["name", "slug"] },
+                group: ["brandId", "brand.id"],
+                order: [[Brand, "name", "ASC"]],
+                raw: true
+            })
         ]);
-        const activeCategory = categories.find(c => c.slug === filters.kategori);
+        const brands = brandRows.map(r => ({ id: r.brandId, name: r["brand.name"], slug: r["brand.slug"], count: Number(r.count) }));
+
+        // Filtre ağacında hangi grubun açık geleceği
+        const openGroupId = activeCategory ? (activeCategory.parentId || activeCategory.id) : null;
 
         res.render("site/products", {
             title: activeCategory ? activeCategory.name : "Tüm Enstrümanlar",
             products,
-            categories,
+            tree,
+            openGroupId,
+            activeCategory,
             brands,
             levels: Product.LEVELS,
             sortOptions: SORT_OPTIONS,
@@ -109,7 +133,7 @@ exports.detail = async (req, res, next) => {
             where: { slug: req.params.slug, isActive: true },
             include: [
                 Brand,
-                Category,
+                { model: Category, include: { model: Category, as: "parent" } },  // breadcrumb için ana grup da gelsin
                 { model: ProductSpec, as: "specs" },
                 { model: ProductImage, as: "images" }
             ],

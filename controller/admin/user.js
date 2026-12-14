@@ -83,7 +83,7 @@ exports.post_create = async (req, res, next) => {
         const password = String(req.body.password || "");
         const errors = await validate(data, password, { isNew: true });
         if (errors.length) {
-            return renderForm(res, { title: "Kullanıcı Ekle", item: data, action: "/admin/kullanicilar/ekle", errors, status: 400 });
+            return await renderForm(res, { title: "Kullanıcı Ekle", item: data, action: "/admin/kullanicilar/ekle", errors, status: 400 });
         }
 
         await User.create({ ...data, password: await bcrypt.hash(password, 10) });
@@ -123,7 +123,7 @@ exports.post_edit = async (req, res, next) => {
         }
 
         if (errors.length) {
-            return renderForm(res, {
+            return await renderForm(res, {
                 title: "Kullanıcı Düzenle", item: { ...user.get(), ...data, id: user.id },
                 action: `/admin/kullanicilar/${user.id}/duzenle`, errors, status: 400
             });

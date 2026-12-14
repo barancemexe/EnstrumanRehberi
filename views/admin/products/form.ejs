@@ -20,7 +20,12 @@
                         <label class="form-label" for="categoryId">Kategori *</label>
                         <select class="form-select" id="categoryId" name="categoryId" required>
                             <option value="">Seçin</option>
-                            <% categories.forEach(c => { %><option value="<%= c.id %>" <%= item.categoryId == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+                            <%# Kategoriler ana gruplara göre gruplanır (optgroup); ürün alt kategoriye eklenir %>
+                            <% categories.filter(g => !g.parentId).forEach(g => { %>
+                                <optgroup label="<%= g.name %>">
+                                    <% categories.filter(c => c.parentId === g.id).forEach(c => { %><option value="<%= c.id %>" <%= item.categoryId == c.id ? 'selected' : '' %>><%= c.name %></option><% }) %>
+                                </optgroup>
+                            <% }) %>
                         </select>
                     </div>
                     <div class="col-md-4">
