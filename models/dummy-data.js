@@ -17,6 +17,7 @@ const base = require("./seed-content");
 const extra = require("./seed-content-extra");
 const brandPack = require("./seed-content-brands");
 const newsMore = require("./seed-news-more");
+const more = require("./seed-content-more");
 
 // Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg (ana görsel), -2, -3 ... (galeri)
 const PRODUCT_IMAGE_DIR = path.join(__dirname, "..", "public", "img", "products");
@@ -79,7 +80,7 @@ async function seedCategories() {
 
 // ---------------------------------------------------------------- markalar ve ürünler
 async function seedCatalog() {
-    const allBrands = [...base.brands, ...extra.brands, ...brandPack.brands];
+    const allBrands = [...base.brands, ...extra.brands, ...brandPack.brands, ...more.brands];
     for (const b of allBrands) {
         await Brand.findOrCreate({ where: { slug: slugField(b.name) }, defaults: { ...b, slug: slugField(b.name) } });
     }
@@ -89,7 +90,7 @@ async function seedCatalog() {
     const brandWebsite = Object.fromEntries(allBrands.map(b => [b.name, b.website]));
 
     let added = 0;
-    for (const p of [...base.products, ...extra.products, ...brandPack.products]) {
+    for (const p of [...base.products, ...extra.products, ...brandPack.products, ...more.products]) {
         const slug = slugField(`${p.brand} ${p.name}`);
         if (await Product.findOne({ where: { slug }, attributes: ["id"] })) continue; // zaten var
 
@@ -171,7 +172,6 @@ async function seedGallery() {
     let added = 0;
     for (const c of categories) {
         const slug = slugField(`${c.name} fotograflari`);
-        if (await GalleryAlbum.findOne({ where: { slug }, attributes: ["id"] })) continue;
 
         const photos = [];
         c.products.forEach(p => {
@@ -180,6 +180,17 @@ async function seedGallery() {
             p.images.forEach(img => photos.push({ path: img.path, caption }));
         });
         if (photos.length === 0) continue;
+
+        // Albüm zaten varsa sadece içinde olmayan (yeni ürünlere ait) fotoğrafları ekle
+        const existing = await GalleryAlbum.findOne({ where: { slug }, include: { model: GalleryImage, as: "images" } });
+        if (existing) {
+            const have = new Set(existing.images.map(img => img.path));
+            const missing = photos.filter(ph => !have.has(ph.path));
+            if (missing.length) {
+                await GalleryImage.bulkCreate(missing.map((ph, i) => ({ ...ph, sortOrder: have.size + i, albumId: existing.id })));
+            }
+            continue;
+        }
 
         const album = await GalleryAlbum.create({
             title: `${c.name} Fotoğrafları`,

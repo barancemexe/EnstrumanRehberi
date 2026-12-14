@@ -18,6 +18,8 @@ const categoryTree = [
         name: "Yaylı Çalgılar", icon: "bi-music-note",
         description: "Teller üzerinde yay sürtülerek çalınan çalgılar.",
         children: [
+            { name: "Viyola", icon: "bi-music-note", description: "Viyola, kemana benzeyen ama biraz daha büyük ve bir beşli daha pes akortlu yaylı çalgıdır. Sıcak, koyu ve kadifemsi sesiyle orkestra ve oda müziğinde iç sesleri taşır.\nViyola boyutları inç ile ölçülür (14\"-16,5\"); doğru boyut kol uzunluğuna göre seçilir. Notaları kemanın kullandığı sol anahtarı yerine çoğunlukla do (alto) anahtarıyla yazılır." },
+            { name: "Çello", icon: "bi-music-note", description: "Çello (viyolonsel), oturarak ve dizler arasında tutularak çalınan büyük yaylı çalgıdır. İnsan sesine en yakın çalgı olarak anılır; geniş ses aralığıyla hem melodi hem bas partisi çalabilir.\nÇocuklar için 1/4, 1/2 ve 3/4 boyutları vardır; yetişkinler genellikle 4/4 kullanır. Yerde kaymaması için ucundaki metal çubuk (endpin) bir tutucuya oturtulur." },
             { name: "Keman", icon: "bi-music-note", description: "Keman, yaylı çalgılar ailesinin en küçük ve en tiz sesli üyesidir. Klasik müzikten Türk halk müziğine kadar çok geniş bir kullanım alanı vardır.\nÇocuklar için 1/16'dan 4/4'e kadar farklı boyutları bulunur; doğru boyut kol uzunluğuna göre seçilir. Başlangıç setleri genellikle keman, yay, reçine ve kutu ile birlikte satılır." }
         ]
     },
@@ -27,6 +29,7 @@ const categoryTree = [
         children: [
             { name: "Dijital Piyano", icon: "bi-music-note-list" },
             { name: "MIDI Klavye", icon: "bi-keyboard", description: "MIDI klavye kendi başına ses üretmez; bilgisayardaki müzik yazılımlarını (DAW) ve sanal enstrümanları çalmak için kullanılan bir kontrol cihazıdır. USB ile bağlanır ve genellikle güç kablosu gerektirmez.\n25 tuşlu modeller masa üstünde az yer kaplar ve beat yapımı için idealdir; 49-88 tuşlu modeller piyano çalmak isteyenler için daha uygundur." },
+            { name: "Taşınabilir Klavye", icon: "bi-keyboard", description: "Taşınabilir klavyeler (org), yüzlerce enstrüman sesi, otomatik ritim eşlikleri ve ders özellikleri sunan hafif tuşlu çalgılardır. Genellikle 61 tuşludur ve pille de çalışabilir.\nTuşları ağırlıksız olduğu için piyano tekniği için değil; şarkı eşliği, müzik denemeleri ve çocukların müziğe başlaması için idealdir." },
             { name: "Synthesizer", icon: "bi-sliders", description: "Synthesizer (synth), sesi elektronik devreler veya yazılımla sıfırdan üreten tuşlu çalgıdır. Osilatör, filtre ve zarf (envelope) gibi bölümleri sayesinde neredeyse sınırsız ses tasarlanabilir.\nAnalog synth'ler sıcak ve dolgun, dijital synth'ler ise daha çeşitli ve karmaşık sesler üretir. Polifoni sayısı aynı anda kaç nota çalınabileceğini gösterir." }
         ]
     },
