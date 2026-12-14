@@ -15,6 +15,7 @@ const slugField = require("../helpers/slugfield");
 const ROLES = require("../helpers/roles");
 const base = require("./seed-content");
 const extra = require("./seed-content-extra");
+const brandPack = require("./seed-content-brands");
 
 // Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg (ana görsel), -2, -3 ... (galeri)
 const PRODUCT_IMAGE_DIR = path.join(__dirname, "..", "public", "img", "products");
@@ -57,6 +58,7 @@ async function seedCategories() {
             defaults: { name: group.name, icon: group.icon, description: group.description, sortOrder: gi + 1 }
         });
         if (createdGroup) added++;
+        await parent.update({ sortOrder: gi + 1 }); // grupların menüdeki sırası
 
         for (const [ci, child] of group.children.entries()) {
             const slug = slugField(child.name);
@@ -76,7 +78,7 @@ async function seedCategories() {
 
 // ---------------------------------------------------------------- markalar ve ürünler
 async function seedCatalog() {
-    const allBrands = [...base.brands, ...extra.brands];
+    const allBrands = [...base.brands, ...extra.brands, ...brandPack.brands];
     for (const b of allBrands) {
         await Brand.findOrCreate({ where: { slug: slugField(b.name) }, defaults: { ...b, slug: slugField(b.name) } });
     }
@@ -86,7 +88,7 @@ async function seedCatalog() {
     const brandWebsite = Object.fromEntries(allBrands.map(b => [b.name, b.website]));
 
     let added = 0;
-    for (const p of [...base.products, ...extra.products]) {
+    for (const p of [...base.products, ...extra.products, ...brandPack.products]) {
         const slug = slugField(`${p.brand} ${p.name}`);
         if (await Product.findOne({ where: { slug }, attributes: ["id"] })) continue; // zaten var
 
@@ -139,6 +141,12 @@ async function seedNews() {
     const sources = require("./seed-news-sources");
     for (const [slug, list] of Object.entries(sources)) {
         await News.update({ sources: list.join("\n") }, { where: { slug, sources: null } });
+    }
+
+    // Videosu olmayan rehber yazılarına doğrulanmış YouTube videolarını ekle
+    const videos = require("./seed-news-videos");
+    for (const [slug, videoUrl] of Object.entries(videos)) {
+        await News.update({ videoUrl }, { where: { slug, videoUrl: null } });
     }
 }
 

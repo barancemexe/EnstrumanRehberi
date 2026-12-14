@@ -26,6 +26,7 @@ const categoryTree = [
         description: "Klavye üzerinden çalınan piyanolar ve synthesizer'lar.",
         children: [
             { name: "Dijital Piyano", icon: "bi-music-note-list" },
+            { name: "MIDI Klavye", icon: "bi-keyboard", description: "MIDI klavye kendi başına ses üretmez; bilgisayardaki müzik yazılımlarını (DAW) ve sanal enstrümanları çalmak için kullanılan bir kontrol cihazıdır. USB ile bağlanır ve genellikle güç kablosu gerektirmez.\n25 tuşlu modeller masa üstünde az yer kaplar ve beat yapımı için idealdir; 49-88 tuşlu modeller piyano çalmak isteyenler için daha uygundur." },
             { name: "Synthesizer", icon: "bi-sliders", description: "Synthesizer (synth), sesi elektronik devreler veya yazılımla sıfırdan üreten tuşlu çalgıdır. Osilatör, filtre ve zarf (envelope) gibi bölümleri sayesinde neredeyse sınırsız ses tasarlanabilir.\nAnalog synth'ler sıcak ve dolgun, dijital synth'ler ise daha çeşitli ve karmaşık sesler üretir. Polifoni sayısı aynı anda kaç nota çalınabileceğini gösterir." }
         ]
     },
@@ -34,6 +35,7 @@ const categoryTree = [
         description: "Vurularak çalınan davullar ve perküsyon aletleri.",
         children: [
             { name: "Bateri", icon: "bi-record-circle" },
+            { name: "Zil", icon: "bi-disc", description: "Ziller (cymbal) davul setinin parlak ve uzun süren seslerini veren bronz alaşımlı metal disklerdir. Hi-hat ritim tutar, crash vurgu yapar, ride ise ritim çizgisini taşır.\nB20 bronz (%80 bakır, %20 kalay) en kaliteli zil alaşımıdır. Türkiye, İstanbul'dan çıkan zil yapım geleneğiyle dünyanın en önemli zil üreticilerinden biridir." },
             { name: "Cajon", icon: "bi-box", description: "Cajon, üzerine oturularak çalınan, Peru kökenli kutu şeklinde bir perküsyon aletidir. Ön yüzeyin ortasına vurulunca bas davul, kenarlarına vurulunca trampet benzeri bir ses çıkar.\nİçindeki teller (snare) sayesinde 'cızırtılı' bir trampet sesi verir. Akustik konserler ve sokak müziği için taşınabilir bir 'mini bateri' gibidir." }
         ]
     },
@@ -56,8 +58,23 @@ const categoryTree = [
             { name: "Baget", icon: "bi-slash-lg", description: "Baget, davul ve zilleri çalmak için kullanılan çubuklardır. Genellikle hickory (ceviz ailesinden sert bir ağaç), akçaağaç veya meşe ağacından yapılır.\n7A ince ve hafif, 5A dengeli ve en yaygın, 5B ve 2B ise kalın ve güçlü vuruşlar içindir." },
             { name: "Kamış", icon: "bi-reception-4", description: "Kamış (reed), saksafon ve klarnet ağızlığına takılan, titreşerek sesi oluşturan ince kamış parçasıdır. Zamanla aşındığı için düzenli değiştirilmesi gerekir.\nSertlik numarası (1,5 - 5) arttıkça kamış sertleşir. Yeni başlayanlar genellikle 2 veya 2,5 numara ile başlar." },
             { name: "Akort Cihazı", icon: "bi-speedometer", description: "Akort cihazı (tuner), çalınan notanın frekansını ölçerek enstrümanın doğru akort edilmesini sağlar. Mandallı, pedal ve uygulama tipleri vardır.\nPedal tipi tunerlar sahnede sinyal yolunun üzerinde çalışır ve akort sırasında sesi kesebilir (mute)." },
-            { name: "Kapo", icon: "bi-paperclip", description: "Kapo, gitarın sapına takılarak tüm telleri belirli bir perdede basan aparattır. Akor şeklini değiştirmeden şarkının tonunu yükseltmeye yarar.\nTek elle takılıp çıkarılabilen yaylı modeller sahnede en pratik olanlardır." },
-            { name: "Amfi", icon: "bi-speaker", description: "Amfi (amplifikatör), elektro gitar veya bas gitarın sinyalini güçlendirip hoparlörden duyulur hale getirir. Elektro gitarın sesinin büyük bölümü amfiden gelir.\nModelleme amfileri tek kutuda birçok klasik amfi ve efekt sesini sunar; ev çalışması için 10-50 W yeterlidir." }
+            { name: "Kapo", icon: "bi-paperclip", description: "Kapo, gitarın sapına takılarak tüm telleri belirli bir perdede basan aparattır. Akor şeklini değiştirmeden şarkının tonunu yükseltmeye yarar.\nTek elle takılıp çıkarılabilen yaylı modeller sahnede en pratik olanlardır." }
+        ]
+    },
+    {
+        name: "Amfi ve Efekt", icon: "bi-speaker",
+        description: "Elektro gitar ve bas için amfiler ve sesi şekillendiren efekt pedalları.",
+        children: [
+            { name: "Amfi", icon: "bi-speaker", description: "Amfi (amplifikatör), elektro gitar veya bas gitarın sinyalini güçlendirip hoparlörden duyulur hale getirir. Elektro gitarın sesinin büyük bölümü amfiden gelir.\nLambalı (valve) amfiler sıcak ve dinamik, transistörlü amfiler hafif ve dayanıklı, modelleme amfileri ise tek kutuda birçok klasik amfi ve efekt sesi sunar. Ev çalışması için 10-50 W yeterlidir." },
+            { name: "Efekt Pedalı", icon: "bi-toggles", description: "Efekt pedalları gitar ile amfi arasına bağlanarak sesi değiştirir. Ayakla açılıp kapatıldıkları için sahnede şarkı içinde ses değiştirmek kolaydır.\nOverdrive ve distortion sesi kirletir, phaser ve chorus sese hareket katar, delay ve reverb ise yankı ve derinlik ekler. Pedal sırası sesi etkiler: genellikle önce kirletici, sonra modülasyon, en sonda delay/reverb gelir." }
+        ]
+    },
+    {
+        name: "Stüdyo ve Kayıt", icon: "bi-mic",
+        description: "Evde müzik kaydı için ses kartları ve mikrofonlar.",
+        children: [
+            { name: "Ses Kartı", icon: "bi-usb-symbol", description: "Ses kartı (audio interface), mikrofon ve enstrüman sinyalini bilgisayara yüksek kalitede aktaran cihazdır. İçindeki mikrofon preamfisi, analog-dijital dönüştürücü ve kulaklık çıkışı sayesinde stüdyo kalitesinde kayıt yapılabilir.\nGiriş sayısı aynı anda kaç kaynak kaydedilebileceğini belirler: tek kişilik vokal + gitar kaydı için 2 giriş yeterlidir." },
+            { name: "Mikrofon", icon: "bi-mic", description: "Mikrofonlar dinamik ve condenser olarak iki ana türe ayrılır. Dinamik mikrofonlar dayanıklıdır, güç istemez ve sahnede yüksek seslere dayanır; condenser mikrofonlar daha hassastır ve stüdyoda vokal ile akustik enstrüman kaydı için tercih edilir.\nKardioid (tek yönlü) mikrofonlar sadece önündeki sesi alır, böylece ortam gürültüsü ve geri besleme (feedback) azalır." }
         ]
     }
 ];
@@ -336,5 +353,8 @@ const news = [
         content: "<p>Üflemeli çalgılar nefes kontrolü ve dudak tekniği gerektirdiği için başlangıçta biraz sabır ister, ama karşılığında çok etkileyici bir ses sunar.</p><h2>Saksafon</h2><p>İlk sesi çıkarmak kolaydır; caz ve pop için idealdir. Yeni başlayanlara alto saksafon (örneğin Yamaha YAS-280) önerilir. Kamış düzenli olarak değiştirilmelidir.</p><h2>Klarnet</h2><p>Saksafona göre biraz daha zor üflenir ama daha hafif ve uygun fiyatlıdır. Reçine gövdeli öğrenci klarnetleri (Yamaha YCL-255) çatlamaz ve bakımı kolaydır.</p><h2>Flüt</h2><p>Kamışsızdır; ilk sesi çıkarmak birkaç gün sürebilir. Kapalı klapalı modeller (Yamaha YFL-222) başlangıç için daha kolaydır.</p><h2>Trompet</h2><p>Dudak titreşimiyle çalınır, güçlü bir nefes ister. Bando ve caz için popülerdir.</p><p>Hangisini seçersen seç, ilk aylarda bir öğretmenden ders almak yanlış tekniklerin yerleşmesini önler.</p>"
     }
 ];
+
+// "Aksesuar ve Parçalar" menüde her zaman en sonda görünsün
+categoryTree.sort((x, y) => (x.name === "Aksesuar ve Parçalar") - (y.name === "Aksesuar ve Parçalar"));
 
 module.exports = { categoryTree, brands, products, news };

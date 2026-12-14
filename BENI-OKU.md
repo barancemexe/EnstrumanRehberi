@@ -87,17 +87,20 @@ Giriş adresi: <http://localhost:3000/admin> (giriş yapılmamışsa otomatik ol
 
 ## Kategori yapısı
 
-Kategoriler iki seviyelidir (`categories.parentId`): 6 ana grup ve 21 alt kategori.
+Kategoriler iki seviyelidir (`categories.parentId`): 8 ana grup ve 26 alt kategori.
 Telli (elektro, akustik, klasik gitar, bas, ukulele) · Yaylı (keman) · Tuşlu (dijital piyano, synthesizer) ·
-Vurmalı (bateri, cajon) · Üflemeli (saksafon, klarnet, flüt, trompet) ·
-Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo, amfi).
+Vurmalı (bateri, zil, cajon) · Üflemeli (saksafon, klarnet, flüt, trompet) ·
+Amfi ve Efekt (amfi, efekt pedalı) · Stüdyo ve Kayıt (ses kartı, mikrofon) ·
+Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo).
+Tuşlu grubunda ayrıca MIDI klavye vardır. Marka dizini: `/markalar` (A-Z), marka sayfası: `/marka/:slug`.
 Ürünler alt kategorilere eklenir; ana grup seçilince altındaki tüm ürünler listelenir (`helpers/categoryTree.js`).
 
 ## Örnek içerik (seed)
 
 İlk kurulumda (ürün tablosu boşken) `models/dummy-data.js`, `models/seed-content.js` ve
-`models/seed-content-extra.js` dosyalarındaki verileri yükler: 29 marka, 21 kategoride 46 ürün,
-7 rehber yazısı ve kategori başına bir galeri albümü.
+`models/seed-content-extra.js`, `models/seed-content-brands.js` dosyalarındaki verileri yükler: 39 marka,
+26 kategoride 58 ürün, 7 rehber yazısı (kaynakça: `seed-news-sources.js`, video: `seed-news-videos.js`)
+ve kategori başına bir galeri albümü.
 
 Sonradan eklenen örnek içeriği var olan veri tabanına eklemek için: **`npm run seed`**
 (sadece eksik kayıtları ekler, var olanlara dokunmaz).

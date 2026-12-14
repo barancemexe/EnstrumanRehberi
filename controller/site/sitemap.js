@@ -7,6 +7,7 @@ const { Category, Product, Brand, News, GalleryAlbum } = require("../../models/a
 const STATIC_PAGES = [
     { url: "/", title: "Ana Sayfa", priority: "1.0" },
     { url: "/urunler", title: "Tüm Enstrümanlar", priority: "0.9" },
+    { url: "/markalar", title: "Markalar", priority: "0.8" },
     { url: "/haberler", title: "Haberler ve Rehberler", priority: "0.8" },
     { url: "/galeri", title: "Galeri", priority: "0.6" },
     { url: "/karsilastir", title: "Karşılaştır", priority: "0.4" },
@@ -14,7 +15,7 @@ const STATIC_PAGES = [
 ];
 
 async function loadData() {
-    const [categories, products, news, albums] = await Promise.all([
+    const [categories, products, news, albums, brands] = await Promise.all([
         Category.findAll({ attributes: ["name", "slug", "updatedAt"], order: [["sortOrder", "ASC"]] }),
         Product.findAll({
             where: { isActive: true },
@@ -23,9 +24,10 @@ async function loadData() {
             order: [["name", "ASC"]]
         }),
         News.findAll({ where: { isActive: true }, attributes: ["title", "slug", "updatedAt"], order: [["createdAt", "DESC"]] }),
-        GalleryAlbum.findAll({ where: { isActive: true }, attributes: ["title", "slug", "updatedAt"] })
+        GalleryAlbum.findAll({ where: { isActive: true }, attributes: ["title", "slug", "updatedAt"] }),
+        Brand.findAll({ attributes: ["name", "slug", "updatedAt"], order: [["name", "ASC"]] })
     ]);
-    return { categories, products, news, albums };
+    return { categories, products, news, albums, brands };
 }
 
 const escapeXml = (s) => String(s).replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", "\"": "&quot;" }[c]));
@@ -34,14 +36,15 @@ const escapeXml = (s) => String(s).replace(/[<>&'"]/g, c => ({ "<": "&lt;", ">":
 exports.xml = async (req, res, next) => {
     try {
         const base = `${req.protocol}://${req.get("host")}`;
-        const { categories, products, news, albums } = await loadData();
+        const { categories, products, news, albums, brands } = await loadData();
 
         const urls = [
             ...STATIC_PAGES.map(p => ({ loc: p.url, priority: p.priority })),
             ...categories.map(c => ({ loc: `/kategori/${c.slug}`, lastmod: c.updatedAt, priority: "0.8" })),
             ...products.map(p => ({ loc: `/urun/${p.slug}`, lastmod: p.updatedAt, priority: "0.7" })),
             ...news.map(n => ({ loc: `/haber/${n.slug}`, lastmod: n.updatedAt, priority: "0.6" })),
-            ...albums.map(a => ({ loc: `/galeri/${a.slug}`, lastmod: a.updatedAt, priority: "0.5" }))
+            ...albums.map(a => ({ loc: `/galeri/${a.slug}`, lastmod: a.updatedAt, priority: "0.5" })),
+            ...brands.map(b => ({ loc: `/marka/${b.slug}`, lastmod: b.updatedAt, priority: "0.5" }))
         ];
 
         const body = urls.map(u =>

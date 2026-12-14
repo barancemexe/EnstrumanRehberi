@@ -1,0 +1,40 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <nav aria-label="breadcrumb" class="pt-2">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+            <li class="breadcrumb-item"><a href="/markalar">Markalar</a></li>
+            <li class="breadcrumb-item active"><%= brand.name %></li>
+        </ol>
+    </nav>
+
+    <section class="pd-box d-md-flex gap-4 align-items-center mb-5 p-4 p-lg-5">
+        <span class="brand-initial brand-initial-lg flex-shrink-0 mb-3 mb-md-0"><%= brand.name.charAt(0) %></span>
+        <div class="flex-grow-1">
+            <span class="kicker">Marka<% if (brand.country) { %> · <%= brand.country %><% } %></span>
+            <h1 class="display-6 mb-2"><%= brand.name %></h1>
+            <% if (brand.description) { %><p class="lead text-muted mb-3"><%= brand.description %></p><% } %>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/urunler?marka=<%= brand.slug %>" class="btn btn-ink"><i class="bi bi-funnel"></i> Ürünleri filtrele</a>
+                <% if (brand.website) { %>
+                    <a href="<%= brand.website %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-ink"><i class="bi bi-box-arrow-up-right"></i> Resmî site</a>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <span class="kicker">Ürünler</span>
+    <h2 class="h3 mb-4"><%= brand.name %> ürünleri <small class="text-muted fs-6">(<%= products.length %>)</small></h2>
+    <% if (products.length === 0) { %>
+        <div class="empty-state"><i class="bi bi-boxes"></i><p class="mt-2 mb-0">Bu markaya ait ürün henüz eklenmemiş.</p></div>
+    <% } else { %>
+        <div class="row g-4">
+            <% products.forEach(p => { %>
+                <div class="col-6 col-md-4 col-xl-3"><%- include("../partials/site/product-card", { product: p }) %></div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include("../partials/site/footer") %>

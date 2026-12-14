@@ -1,0 +1,37 @@
+<%- include("../partials/site/header") %>
+
+<div class="container">
+    <div class="page-head">
+        <span class="kicker">Marka dizini</span>
+        <h1 class="mb-1">Markalar</h1>
+        <p class="text-muted mb-3"><%= total %> marka · Gitardan stüdyo ekipmanına kadar tüm üreticiler</p>
+
+        <%# A-Z harf çubuğu: harfe tıklayınca sayfa o harfin bölümüne kayar %>
+        <nav class="letter-bar" aria-label="Harfe göre marka">
+            <% letters.forEach(l => { %><a href="#harf-<%= l %>"><%= l %></a><% }) %>
+        </nav>
+    </div>
+
+    <% letters.forEach(l => { %>
+        <section id="harf-<%= l %>" class="letter-section">
+            <h2 class="letter-heading"><%= l %></h2>
+            <div class="row g-3">
+                <% groups[l].forEach(b => { %>
+                    <div class="col-sm-6 col-lg-4 col-xl-3">
+                        <a href="/marka/<%= b.slug %>" class="brand-card">
+                            <span class="brand-initial"><%= b.name.charAt(0) %></span>
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="fw-semibold"><%= b.name %></div>
+                                <div class="small text-muted text-truncate"><%= b.country || "" %></div>
+                                <div class="small text-truncate" title="<%= b.get('categoryNames') || '' %>"><%= b.get("categoryNames") || "Henüz ürün yok" %></div>
+                            </div>
+                            <span class="count"><%= b.get("productCount") %></span>
+                        </a>
+                    </div>
+                <% }) %>
+            </div>
+        </section>
+    <% }) %>
+</div>
+
+<%- include("../partials/site/footer") %>

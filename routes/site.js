@@ -6,6 +6,7 @@ const isAuth = require("../middleware/isAuth");
 const homeController = require("../controller/site/home");
 const productController = require("../controller/site/product");
 const categoryController = require("../controller/site/category");
+const brandController = require("../controller/site/brand");
 const compareController = require("../controller/site/compare");
 const newsController = require("../controller/site/news");
 const galleryController = require("../controller/site/gallery");
@@ -21,6 +22,10 @@ router.post("/urun/:slug/yorum", isAuth, productController.post_comment);
 
 // Kategoriler
 router.get("/kategori/:slug", categoryController.detail);
+
+// Markalar
+router.get("/markalar", brandController.list);
+router.get("/marka/:slug", brandController.detail);
 
 // Favoriler (giriş gerekli)
 router.get("/favorilerim", isAuth, productController.favorites);
