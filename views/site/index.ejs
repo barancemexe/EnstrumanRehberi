@@ -1,35 +1,80 @@
 <%- include("../partials/site/header") %>
 
-<%# ---------------- Hero (karşılama alanı) ---------------- %>
-<section class="hero">
-    <div class="container py-5">
-        <div class="row align-items-center g-5 py-lg-4">
-            <div class="col-lg-6">
-                <span class="kicker">Müzik aletleri rehberi</span>
-                <h1 class="mb-4">Sana uygun <em>enstrümanı</em> bul, karşılaştır, keşfet.</h1>
-                <p class="lead mb-4">Elektro gitardan dijital piyanoya, bateriye kadar popüler modellerin teknik özelliklerini, artılarını ve eksilerini tek yerde incele.</p>
-                <form action="/urunler" method="get" class="hero-search" role="search">
-                    <input type="search" name="q" placeholder="Örn: Stratocaster, 88 tuş, mesh..." aria-label="Enstrüman ara">
-                    <button class="btn btn-brass px-4"><i class="bi bi-search me-1"></i> Ara</button>
-                </form>
-                <div class="hero-stats">
-                    <div><strong><%= siteCounts.products %></strong><span>Enstrüman</span></div>
-                    <div><strong><%= siteCounts.brands %></strong><span>Marka</span></div>
-                    <div><strong><%= siteCounts.categories %></strong><span>Kategori</span></div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="hero-stage">
-                    <% heroProducts.forEach((p, i) => { %>
-                        <a href="/urun/<%= p.slug %>" class="stage-card stage-<%= i + 1 %>">
-                            <img src="<%= p.mainImage %>" alt="<%= p.brand.name %> <%= p.name %>">
-                            <span class="stage-label"><%= p.brand.name %> <%= p.name %></span>
-                        </a>
-                    <% }) %>
+<%# ---------------- Vitrin (carousel): sağa-sola kaydırılabilir ----------------
+     1. slayt: arama ve istatistikler, sonraki slaytlar: görselli son haber ve duyurular.
+     Bootstrap carousel: oklar, alt noktalar, dokunmatik kaydırma ve 7 sn'de bir otomatik geçiş. %>
+<section id="heroCarousel" class="hero carousel slide" data-bs-ride="carousel" data-bs-interval="7000" data-bs-touch="true" aria-label="Öne çıkanlar">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Ana slayt"></button>
+        <% heroNews.forEach((n, i) => { %>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="<%= i + 1 %>" aria-label="<%= n.title %>"></button>
+        <% }) %>
+    </div>
+
+    <div class="carousel-inner">
+        <%# --- 1. slayt: karşılama --- %>
+        <div class="carousel-item active">
+            <div class="container py-5">
+                <div class="row align-items-center g-5 py-lg-4 hero-row">
+                    <div class="col-lg-6">
+                        <span class="kicker">Müzik aletleri rehberi</span>
+                        <h1 class="mb-4">Sana uygun <em>enstrümanı</em> bul, karşılaştır, keşfet.</h1>
+                        <p class="lead mb-4">Gitardan kemana, piyanodan saksafona, amfiden pedala kadar yüzlerce modelin teknik özelliklerini, artılarını ve eksilerini tek yerde incele.</p>
+                        <form action="/urunler" method="get" class="hero-search" role="search">
+                            <input type="search" name="q" placeholder="Örn: Stratocaster, keman, 88 tuş..." aria-label="Enstrüman ara">
+                            <button class="btn btn-brass px-4"><i class="bi bi-search me-1"></i> Ara</button>
+                        </form>
+                        <div class="hero-stats">
+                            <div><strong><%= siteCounts.products %></strong><span>Ürün</span></div>
+                            <div><strong><%= siteCounts.brands %></strong><span>Marka</span></div>
+                            <div><strong><%= siteCounts.categories %></strong><span>Kategori</span></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 d-none d-lg-block">
+                        <div class="hero-stage">
+                            <% heroProducts.forEach((p, i) => { %>
+                                <a href="/urun/<%= p.slug %>" class="stage-card stage-<%= i + 1 %>">
+                                    <img src="<%= p.mainImage %>" alt="<%= p.brand.name %> <%= p.name %>">
+                                    <span class="stage-label"><%= p.brand.name %> <%= p.name %></span>
+                                </a>
+                            <% }) %>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <%# --- Haber / duyuru slaytları --- %>
+        <% heroNews.forEach(n => { %>
+            <div class="carousel-item">
+                <div class="container py-5">
+                    <div class="row align-items-center g-5 py-lg-4 hero-row">
+                        <div class="col-lg-6">
+                            <span class="kicker"><i class="bi bi-newspaper"></i> Haber ve duyurular · <%= formatDate(n.createdAt) %></span>
+                            <h2 class="hero-news-title mb-3"><%= n.title %></h2>
+                            <p class="lead mb-4"><%= n.summary %></p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="/haber/<%= n.slug %>" class="btn btn-brass btn-lg">Haberi oku <i class="bi bi-arrow-right"></i></a>
+                                <a href="/haberler" class="btn btn-outline-light btn-lg">Tüm haberler</a>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <a href="/haber/<%= n.slug %>" class="hero-news-img" tabindex="-1" aria-hidden="true">
+                                <img src="<%= n.image %>" alt="" loading="lazy">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
     </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Önceki</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Sonraki</span>
+    </button>
 </section>
 
 <%# ---------------- Kategoriler ---------------- %>

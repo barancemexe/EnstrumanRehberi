@@ -16,6 +16,7 @@ const ROLES = require("../helpers/roles");
 const base = require("./seed-content");
 const extra = require("./seed-content-extra");
 const brandPack = require("./seed-content-brands");
+const newsMore = require("./seed-news-more");
 
 // Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg (ana görsel), -2, -3 ... (galeri)
 const PRODUCT_IMAGE_DIR = path.join(__dirname, "..", "public", "img", "products");
@@ -125,7 +126,11 @@ async function seedCatalog() {
 // ---------------------------------------------------------------- haberler
 async function seedNews() {
     const admin = await User.findOne({ include: { model: Role, where: { name: ROLES.ADMIN } } });
-    const all = [...base.news, ...extra.news];
+    const all = [
+        ...base.news,
+        ...extra.news,
+        ...newsMore.news.map(n => ({ ...n, sources: (n.sources || []).join("\n") || null }))
+    ];
     const now = Date.now();
     let added = 0;
     for (const [i, n] of all.entries()) {
@@ -141,6 +146,11 @@ async function seedNews() {
     const sources = require("./seed-news-sources");
     for (const [slug, list] of Object.entries(sources)) {
         await News.update({ sources: list.join("\n") }, { where: { slug, sources: null } });
+    }
+
+    // Kapak görseli olmayan yazılara görsel ekle
+    for (const [slug, image] of Object.entries(newsMore.images)) {
+        await News.update({ image }, { where: { slug, image: null } });
     }
 
     // Videosu olmayan rehber yazılarına doğrulanmış YouTube videolarını ekle

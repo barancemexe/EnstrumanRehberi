@@ -45,7 +45,15 @@ exports.index = async (req, res, next) => {
             limit: 8
         });
 
+        // Vitrin (carousel) slaytları: kapak görseli olan en son haber ve duyurular
+        const heroNews = await News.findAll({
+            where: { isActive: true, image: { [require("sequelize").Op.ne]: null } },
+            order: [["createdAt", "DESC"]],
+            limit: 6
+        });
+
         res.render("site/index", {
+            heroNews,
             title: "Ana Sayfa",
             products,
             categories,
