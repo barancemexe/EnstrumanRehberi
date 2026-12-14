@@ -21,6 +21,20 @@ const SORT_OPTIONS = {
     "isim": { label: "İsim (A-Z)", order: [["name", "ASC"]] }
 };
 
+// Aramada Türkçe okunuşla ya da farklı adla yazılan kelimeler (kullanıcı -> veri tabanındaki ad)
+const SYNONYMS = {
+    "kajon": "cajon",
+    "kahon": "cajon",
+    "davul": "bateri",
+    "synth": "synthesizer",
+    "sentezleyici": "synthesizer",
+    "amplifikatör": "amfi",
+    "amp": "amfi",
+    "pedal": "efekt",
+    "kapodastro": "kapo",
+    "tuner": "akort"
+};
+
 const toInt = (v) => {
     const n = parseInt(v, 10);
     return Number.isFinite(n) && n >= 0 ? n : null;
@@ -51,20 +65,6 @@ exports.list = async (req, res, next) => {
 
         // WHERE koşullarını filtrelere göre adım adım oluşturuyoruz
         const where = { isActive: true };
-        if (filters.q) {
-            // Kelime kelime arama: "Gibson Les Paul" -> her kelime marka, model adı, kategori adı veya
-            // kısa açıklamanın birinde geçmeli. (Kelimeler AND, alanlar OR ile bağlanır.)
-            // % ve _ LIKE içinde joker karakterdir, kullanıcı yazarsa düz karakter olarak aransın
-            const words = filters.q.split(/\s+/).filter(Boolean).slice(0, 5).map(w => w.replace(/[\\%_]/g, "\\$&"));
-            where[Op.and] = words.map(word => ({
-                [Op.or]: [
-                    { name: { [Op.like]: `%${word}%` } },
-                    { summary: { [Op.like]: `%${word}%` } },
-                    { "$brand.name$": { [Op.like]: `%${word}%` } },
-                    { "$category.name$": { [Op.like]: `%${word}%` } }   // "elektro gitar" kategori adıyla da eşleşsin
-                ]
-            }));
-        }
         if (filters.seviye.length) where.level = { [Op.in]: filters.seviye };
         // Fiyat aralığı: ürünün fiyat aralığı ile kullanıcının aralığı kesişiyorsa göster
         if (filters.minFiyat !== null) where.maxPrice = { [Op.gte]: filters.minFiyat };
@@ -80,13 +80,43 @@ exports.list = async (req, res, next) => {
         const categoryWhere = undefined;
         const brandWhere = filters.marka.length ? { slug: { [Op.in]: filters.marka } } : undefined;
 
-        const total = await Product.count({
+        const countProducts = () => Product.count({
             where,
             include: [
                 { model: Category, where: categoryWhere, attributes: [] },
                 { model: Brand, where: brandWhere, attributes: [] }
             ]
         });
+
+        // ---------------------------------------------------------------- Arama
+        // Kelime kelime arama: her kelime alanlardan birinde KELİME BAŞI olarak geçmeli.
+        //   "tel"  -> "Gitar Teli" eşleşir, "Castelli" veya açıklamadaki "...tellerle" gibi metin içi eşleşmeler aranmaz.
+        // 1. aşama: ürün adı, marka adı, kategori adı (isabetli sonuçlar)
+        // 2. aşama: 1. aşamada hiç sonuç yoksa kısa açıklamada da aranır (örn. "88 tuş")
+        // % ve _ LIKE içinde joker karakterdir; kullanıcı yazarsa düz karakter olarak aranır.
+        let total;
+        if (filters.q) {
+            const words = filters.q.split(/\s+/).filter(Boolean).slice(0, 5)
+                .map(w => SYNONYMS[w.toLocaleLowerCase("tr")] || w)   // "kajon" -> "cajon"
+                .map(w => w.replace(/[\\%_]/g, "\\$&"));
+            const wordStart = (field, word) => ({
+                [Op.or]: [
+                    { [field]: { [Op.like]: `${word}%` } },      // alanın başında
+                    { [field]: { [Op.like]: `% ${word}%` } },    // boşluktan sonra yeni kelime
+                    { [field]: { [Op.like]: `%-${word}%` } }     // tire ile ayrılmış kelime (TD-07KV)
+                ]
+            });
+            const searchIn = (fields) => words.map(word => ({ [Op.or]: fields.map(f => wordStart(f, word)) }));
+
+            where[Op.and] = searchIn(["name", "$brand.name$", "$category.name$"]);
+            total = await countProducts();
+            if (total === 0) {
+                where[Op.and] = searchIn(["name", "$brand.name$", "$category.name$", "summary"]);
+                total = await countProducts();
+            }
+        } else {
+            total = await countProducts();
+        }
         const pagination = paginate(req, total, PER_PAGE);
 
         const products = await Product.findAll({
