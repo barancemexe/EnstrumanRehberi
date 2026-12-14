@@ -2,6 +2,7 @@
 const { News, User } = require("../../models/associations");
 const uniqueSlug = require("../../helpers/uniqueSlug");
 const paginate = require("../../helpers/pagination");
+const { youtubeId } = require("../../helpers/format");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
 
 const FOLDER = "news";
@@ -12,12 +13,15 @@ function readForm(body) {
         title: String(body.title || "").trim(),
         summary: String(body.summary || "").trim(),
         content: String(body.content || "").trim(),
+        videoUrl: String(body.videoUrl || "").trim() || null,
+        sources: String(body.sources || "").trim() || null,
         isActive: body.isActive === "on"
     };
 }
 
 function validate(data) {
     const errors = [];
+    if (data.videoUrl && !youtubeId(data.videoUrl)) errors.push("Video linki geçerli bir YouTube adresi olmalıdır.");
     if (!data.title) errors.push("Başlık zorunludur.");
     if (!data.content) errors.push("İçerik boş olamaz.");
     if (data.summary.length > 500) errors.push("Özet en fazla 500 karakter olabilir.");

@@ -134,6 +134,12 @@ async function seedNews() {
         added++;
     }
     if (added) console.log(`${added} haber eklendi.`);
+
+    // Kaynakçası boş olan rehber yazılarına kaynakları ekle
+    const sources = require("./seed-news-sources");
+    for (const [slug, list] of Object.entries(sources)) {
+        await News.update({ sources: list.join("\n") }, { where: { slug, sources: null } });
+    }
 }
 
 // ---------------------------------------------------------------- galeri

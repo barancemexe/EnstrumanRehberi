@@ -32,4 +32,20 @@ function slugLevel(level) {
     return String(level || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o");
 }
 
-module.exports = { formatPrice, priceRange, formatDate, formatDateTime, lines, slugLevel };
+// YouTube linkinden video kimliğini çıkarır (watch?v=, youtu.be/, embed/, shorts/ biçimleri)
+function youtubeId(url) {
+    const m = String(url || "").match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+}
+
+// Kaynakça metnini listeye çevirir. Satır biçimi: "Başlık | https://adres" veya sadece "https://adres".
+// Sadece http/https adresleri link olarak kabul edilir (javascript: gibi tehlikeli linkler engellenir).
+function parseSources(text) {
+    return lines(text).map(line => {
+        const [title, url] = line.includes("|") ? line.split("|").map(s => s.trim()) : [null, line.trim()];
+        const safe = /^https?:\/\//i.test(url) ? url : null;
+        return { title: title || url, url: safe };
+    });
+}
+
+module.exports = { formatPrice, priceRange, formatDate, formatDateTime, lines, slugLevel, youtubeId, parseSources };

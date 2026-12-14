@@ -6,6 +6,7 @@ const {
 } = require("../../models/associations");
 const paginate = require("../../helpers/pagination");
 const { getTree, idsForSlug } = require("../../helpers/categoryTree");
+const slugField = require("../../helpers/slugfield");
 const ROLES = require("../../helpers/roles");
 const { backUrl } = require("../../helpers/redirect");
 
@@ -38,18 +39,29 @@ exports.list = async (req, res, next) => {
             sirala: SORT_OPTIONS[req.query.sirala] ? req.query.sirala : "akilli"
         };
 
+        // Arama metni bir kategori adıyla birebir aynıysa ("elektro gitar", "Saksafon") o kategoriye filtrele.
+        // Böylece "elektro gitar" araması tel/aksesuar yerine elektro gitar kategorisini getirir.
+        if (filters.q && !filters.kategori) {
+            const matched = await Category.findOne({ where: { slug: slugField(filters.q) }, attributes: ["slug"] });
+            if (matched) {
+                filters.kategori = matched.slug;
+                filters.q = "";
+            }
+        }
+
         // WHERE koşullarını filtrelere göre adım adım oluşturuyoruz
         const where = { isActive: true };
         if (filters.q) {
-            // Kelime kelime arama: "Gibson Les Paul" -> her kelime marka, model adı veya
-            // açıklamanın birinde geçmeli. (Kelimeler AND, alanlar OR ile bağlanır.)
+            // Kelime kelime arama: "Gibson Les Paul" -> her kelime marka, model adı, kategori adı veya
+            // kısa açıklamanın birinde geçmeli. (Kelimeler AND, alanlar OR ile bağlanır.)
             // % ve _ LIKE içinde joker karakterdir, kullanıcı yazarsa düz karakter olarak aransın
             const words = filters.q.split(/\s+/).filter(Boolean).slice(0, 5).map(w => w.replace(/[\\%_]/g, "\\$&"));
             where[Op.and] = words.map(word => ({
                 [Op.or]: [
                     { name: { [Op.like]: `%${word}%` } },
                     { summary: { [Op.like]: `%${word}%` } },
-                    { "$brand.name$": { [Op.like]: `%${word}%` } }
+                    { "$brand.name$": { [Op.like]: `%${word}%` } },
+                    { "$category.name$": { [Op.like]: `%${word}%` } }   // "elektro gitar" kategori adıyla da eşleşsin
                 ]
             }));
         }

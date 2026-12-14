@@ -22,6 +22,12 @@ const News = db.define("news", {   // tablo adı: news
     image: {
         type: DataTypes.STRING(255)
     },
+    videoUrl: {   // YouTube linki: haber sayfasında gömülü video olarak gösterilir
+        type: DataTypes.STRING(255)
+    },
+    sources: {   // Kaynakça: her satır "Başlık | https://adres" şeklinde
+        type: DataTypes.TEXT
+    },
     isActive: {
         type: DataTypes.BOOLEAN,
         defaultValue: true

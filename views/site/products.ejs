@@ -36,7 +36,11 @@
             GET formu kullanıldığı için seçilen filtreler adres çubuğunda görünür.
         ------------------------------------------------------------------ %>
         <aside class="col-lg-3">
-            <div class="filter-card">
+            <%# Mobilde filtre paneli bir butonla açılır, masaüstünde hep görünür ve kendi içinde kayar %>
+            <button class="btn btn-outline-ink w-100 d-lg-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-expanded="false" aria-controls="filterPanel">
+                <i class="bi bi-funnel"></i> Filtreleri göster / gizle
+            </button>
+            <div class="filter-card collapse d-lg-block" id="filterPanel">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <span class="fw-semibold"><i class="bi bi-funnel"></i> Filtreler</span>
                     <% if (filters.kategori || filters.q || hasOtherFilters) { %><a href="/urunler" class="small">Tümünü temizle</a><% } %>

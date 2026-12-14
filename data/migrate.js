@@ -22,6 +22,10 @@ async function migrate() {
         onUpdate: "CASCADE",
         onDelete: "RESTRICT"
     });
+
+    // v3: Haberlere video ve kaynakça
+    await addColumnIfMissing("news", "videoUrl", { type: DataTypes.STRING(255), allowNull: true });
+    await addColumnIfMissing("news", "sources", { type: DataTypes.TEXT, allowNull: true });
 }
 
 module.exports = migrate;

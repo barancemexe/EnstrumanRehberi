@@ -20,6 +20,31 @@
             <% if (news.summary) { %><p class="lead"><%= news.summary %></p><% } %>
             <%# İçerik CKEditor'den gelen HTML olduğu için kaçışsız etiketle basılır. Sadece Admin/Editör yazabilir. %>
             <div class="prose"><%- news.content %></div>
+
+            <%# Video: YouTube linki gizlilik dostu youtube-nocookie adresiyle gömülür %>
+            <% const vid = youtubeId(news.videoUrl); if (vid) { %>
+                <section class="mt-5">
+                    <span class="kicker">Video</span>
+                    <div class="ratio ratio-16x9 rounded-4 overflow-hidden border">
+                        <iframe src="https://www.youtube-nocookie.com/embed/<%= vid %>" title="<%= news.title %> - video" loading="lazy"
+                            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </section>
+            <% } %>
+
+            <%# Kaynakça %>
+            <% const sources = parseSources(news.sources); if (sources.length) { %>
+                <section class="mt-5 pd-box">
+                    <span class="kicker">Kaynakça</span>
+                    <ol class="mb-0 small">
+                        <% sources.forEach(s => { %>
+                            <li class="mb-1">
+                                <% if (s.url) { %><a href="<%= s.url %>" target="_blank" rel="noopener noreferrer"><%= s.title %></a> <i class="bi bi-box-arrow-up-right"></i><% } else { %><%= s.title %><% } %>
+                            </li>
+                        <% }) %>
+                    </ol>
+                </section>
+            <% } %>
         </article>
 
         <aside class="col-lg-4">

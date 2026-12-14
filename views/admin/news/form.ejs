@@ -18,6 +18,16 @@
                 <textarea class="form-control" id="content" name="content" rows="12" data-editor="ckeditor"><%= item.content || '' %></textarea>
             </div>
             <div class="col-md-6">
+                <label class="form-label" for="videoUrl">YouTube Videosu</label>
+                <input type="url" class="form-control" id="videoUrl" name="videoUrl" value="<%= item.videoUrl || '' %>" placeholder="https://www.youtube.com/watch?v=...">
+                <div class="form-text">Haber sayfasında gömülü video olarak gösterilir.</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="sources">Kaynakça</label>
+                <textarea class="form-control" id="sources" name="sources" rows="3" placeholder="Yamaha - FG800 ürün sayfası | https://usa.yamaha.com/..."><%= item.sources || '' %></textarea>
+                <div class="form-text">Her satıra bir kaynak: <code>Başlık | https://adres</code></div>
+            </div>
+            <div class="col-md-6">
                 <%- include("../../partials/admin/image-field", { name: "image", label: "Kapak Görseli", current: item.image }) %>
             </div>
             <div class="col-md-6">

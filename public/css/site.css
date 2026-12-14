@@ -597,6 +597,12 @@ a {
 .filter-card {
     position: sticky;
     top: 86px;
+    /* Panel ekran yüksekliğini geçmez, kendi içinde kayar: ürün sayısı ne olursa olsun
+       filtrenin altına ulaşmak için sayfanın sonuna inmek gerekmez */
+    max-height: calc(100vh - 106px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -1188,6 +1194,8 @@ a {
 
     .filter-card {
         position: static;
+        max-height: none;
+        overflow: visible;
     }
 }
 
