@@ -1,6 +1,25 @@
-/* Yönetim paneli stilleri */
+/* Yönetim paneli stilleri (site ile aynı renk paleti) */
+:root {
+    --ink: #17130f;
+    --ink-2: #221c16;
+    --paper: #f5f1ea;
+    --line: #e7dfd1;
+    --brass: #c48a28;
+    --brass-2: #e2b04c;
+    --bs-body-font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-bg: var(--paper);
+    --bs-border-color: var(--line);
+    --bs-link-color: #9a6a17;
+    --bs-link-color-rgb: 154, 106, 23;
+}
+
 body {
-    background: #f4f5f7;
+    background: var(--paper);
+    font-size: .93rem;
+}
+
+h1, .h5.mb-0 {
+    font-family: "Fraunces", Georgia, serif;
 }
 
 .admin-layout {
@@ -9,26 +28,101 @@ body {
 }
 
 .admin-sidebar {
-    width: 230px;
+    width: 240px;
     flex-shrink: 0;
     position: sticky;
     top: 0;
     height: 100vh;
     overflow-y: auto;
+    background: var(--ink) !important;
+}
+
+.admin-brand {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.15rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.admin-brand small {
+    font-family: "Inter", sans-serif;
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .5);
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brass-2), var(--brass));
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-sidebar .nav-link {
+    color: rgba(255, 255, 255, .7) !important;
+    border-radius: 10px;
+    font-weight: 500;
 }
 
 .admin-sidebar .nav-link.active {
-    background: #ffc107;
-    color: #212529 !important;
+    background: var(--brass-2);
+    color: var(--ink) !important;
 }
 
 .admin-sidebar .nav-link:not(.active):hover {
-    background: rgba(255, 255, 255, .08);
+    background: rgba(255, 255, 255, .07);
+    color: #fff !important;
 }
 
 .admin-main {
     flex-grow: 1;
     min-width: 0;
+}
+
+.card {
+    --bs-card-border-color: var(--line);
+    --bs-card-border-radius: 14px;
+}
+
+.card-header {
+    border-bottom-color: var(--line);
+}
+
+.table > :not(caption) > * > * {
+    border-bottom-color: var(--line);
+}
+
+.btn-dark {
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: #3b3229;
+    --bs-btn-hover-border-color: #3b3229;
+}
+
+.btn-warning {
+    --bs-btn-bg: var(--brass-2);
+    --bs-btn-border-color: var(--brass-2);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--brass-2);
+    box-shadow: 0 0 0 .2rem rgba(226, 176, 76, .25);
+}
+
+.form-check-input:checked {
+    background-color: var(--brass);
+    border-color: var(--brass);
+}
+
+.stat-card .fs-4 {
+    font-family: "Fraunces", Georgia, serif;
+}
+
+.progress-bar.bg-warning {
+    background-color: var(--brass-2) !important;
 }
 
 .ck-editor__editable {

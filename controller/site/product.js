@@ -40,11 +40,17 @@ exports.list = async (req, res, next) => {
         // WHERE koşullarını filtrelere göre adım adım oluşturuyoruz
         const where = { isActive: true };
         if (filters.q) {
-            where[Op.or] = [
-                { name: { [Op.like]: `%${filters.q}%` } },
-                { summary: { [Op.like]: `%${filters.q}%` } },
-                { "$brand.name$": { [Op.like]: `%${filters.q}%` } }
-            ];
+            // Kelime kelime arama: "Gibson Les Paul" -> her kelime marka, model adı veya
+            // açıklamanın birinde geçmeli. (Kelimeler AND, alanlar OR ile bağlanır.)
+            // % ve _ LIKE içinde joker karakterdir, kullanıcı yazarsa düz karakter olarak aransın
+            const words = filters.q.split(/\s+/).filter(Boolean).slice(0, 5).map(w => w.replace(/[\\%_]/g, "\\$&"));
+            where[Op.and] = words.map(word => ({
+                [Op.or]: [
+                    { name: { [Op.like]: `%${word}%` } },
+                    { summary: { [Op.like]: `%${word}%` } },
+                    { "$brand.name$": { [Op.like]: `%${word}%` } }
+                ]
+            }));
         }
         if (filters.seviye.length) where.level = { [Op.in]: filters.seviye };
         // Fiyat aralığı: ürünün fiyat aralığı ile kullanıcının aralığı kesişiyorsa göster

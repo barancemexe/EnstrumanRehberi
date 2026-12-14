@@ -78,6 +78,23 @@ EnstrumanRehberi/
 | CSRF | `middleware/csrf.js` + formlardaki `<input type="hidden" name="_csrf">` |
 | Slugify | `helpers/slugfield.js`, `helpers/uniqueSlug.js` |
 
+## Örnek içerik (seed)
+
+İlk çalıştırmada `models/dummy-data.js`, `models/seed-content.js` dosyasındaki verileri veri tabanına yükler:
+14 marka, 4 kategoride 20 ürün (teknik özellikler, artı/eksi, açıklama), 5 rehber yazısı ve 4 galeri albümü.
+
+- **Ürün fotoğrafları:** `public/img/products/<urun-slug>-1.jpg` ana görseldir, `-2`, `-3` ... ürün galerisine eklenir.
+  Fotoğraflar markaların resmî sitelerinden alınmıştır (telif hakları ilgili markalara aittir, ders projesi amaçlı kullanılmaktadır).
+- **Fiyatlar** yaklaşık değerlerdir; güncel fiyatlar admin panelinden düzenlenebilir.
+- Seed sadece ilgili tablolar **boşken** çalışır. Örnek içerik istenmiyorsa `.env` içinde `SEED_DEMO_CONTENT=false` yapın.
+- Her şeyi baştan yüklemek için: MySQL Workbench'te `DROP DATABASE enstruman_rehberi;` çalıştırıp siteyi yeniden başlatın.
+
+## Tasarım
+
+- Renkler ve yazı tipleri `public/css/site.css` dosyasının başındaki `:root` değişkenlerinde tanımlıdır
+  (mürekkep `--ink`, pirinç vurgu `--brass`, krem zemin `--paper`). Başlıklarda **Fraunces**, metinde **Inter** kullanılır.
+- Bootstrap 5 altyapısı korunmuş, renkleri CSS değişkenleriyle özelleştirilmiştir.
+
 ## Hata ayıklama
 
 - **Sunucu açılmıyor:** Konsoldaki mesajı okuyun. "Veri tabanına bağlanılamadı" → MySQL servisi çalışıyor mu, `.env` şifresi doğru mu?

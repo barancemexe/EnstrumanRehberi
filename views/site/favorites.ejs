@@ -1,17 +1,26 @@
 <%- include("../partials/site/header") %>
 
 <div class="container">
-    <h1 class="h3 mb-3"><i class="bi bi-heart text-danger"></i> Favorilerim</h1>
+    <div class="page-head">
+        <span class="kicker">Hesabım</span>
+        <h1 class="mb-1">Favorilerim</h1>
+        <p class="text-muted mb-0">Beğendiğin enstrümanlar burada saklanır.</p>
+    </div>
     <% if (products.length === 0) { %>
-        <div class="alert alert-light border">Henüz favori ürününüz yok. Ürün sayfalarındaki kalp butonuyla ekleyebilirsiniz.</div>
+        <div class="empty-state">
+            <i class="bi bi-heart"></i>
+            <h2 class="h5 mt-3">Henüz favorin yok</h2>
+            <p class="text-muted">Ürün sayfalarındaki kalp butonuyla favori ekleyebilirsin.</p>
+            <a href="/urunler" class="btn btn-ink">Enstrümanlara göz at</a>
+        </div>
     <% } else { %>
-        <div class="row g-3">
+        <div class="row g-4">
             <% products.forEach(p => { %>
                 <div class="col-6 col-md-4 col-lg-3">
                     <%- include("../partials/site/product-card", { product: p }) %>
-                    <form action="/favori/<%= p.id %>" method="post" class="mt-1">
+                    <form action="/favori/<%= p.id %>" method="post" class="mt-2 text-center">
                         <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <button class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-x"></i> Favorilerden çıkar</button>
+                        <button class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-x-lg"></i> Favorilerden çıkar</button>
                     </form>
                 </div>
             <% }) %>

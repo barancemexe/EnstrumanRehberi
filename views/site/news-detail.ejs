@@ -1,36 +1,40 @@
 <%- include("../partials/site/header") %>
 
 <div class="container">
-    <div class="row g-5">
+    <div class="row g-5 justify-content-between">
         <article class="col-lg-8">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small">
+            <nav aria-label="breadcrumb" class="pt-3">
+                <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
-                    <li class="breadcrumb-item"><a href="/haberler">Haberler</a></li>
+                    <li class="breadcrumb-item"><a href="/haberler">Rehber</a></li>
                     <li class="breadcrumb-item active"><%= news.title %></li>
                 </ol>
             </nav>
-            <h1 class="h2"><%= news.title %></h1>
-            <div class="small text-muted mb-3">
-                <i class="bi bi-calendar3"></i> <%= formatDate(news.createdAt) %>
-                <% if (news.user) { %> · <i class="bi bi-person"></i> <%= news.user.name %> <%= news.user.surname %><% } %>
-                · <i class="bi bi-eye"></i> <%= news.viewCount + 1 %>
+            <h1 class="display-6 mb-3"><%= news.title %></h1>
+            <div class="d-flex flex-wrap gap-3 small text-muted mb-4">
+                <span><i class="bi bi-calendar3"></i> <%= formatDate(news.createdAt) %></span>
+                <% if (news.user) { %><span><i class="bi bi-person"></i> <%= news.user.name %> <%= news.user.surname %></span><% } %>
+                <span><i class="bi bi-eye"></i> <%= news.viewCount + 1 %> okunma</span>
             </div>
-            <% if (news.image) { %><img src="<%= news.image %>" alt="<%= news.title %>" class="img-fluid rounded-3 mb-4"><% } %>
+            <% if (news.image) { %><img src="<%= news.image %>" alt="<%= news.title %>" class="img-fluid rounded-4 mb-4"><% } %>
             <% if (news.summary) { %><p class="lead"><%= news.summary %></p><% } %>
             <%# İçerik CKEditor'den gelen HTML olduğu için kaçışsız etiketle basılır. Sadece Admin/Editör yazabilir. %>
-            <div class="news-content"><%- news.content %></div>
+            <div class="prose"><%- news.content %></div>
         </article>
 
         <aside class="col-lg-4">
-            <h2 class="h5">Diğer Haberler</h2>
-            <div class="list-group">
-                <% otherNews.forEach(n => { %>
-                    <a href="/haber/<%= n.slug %>" class="list-group-item list-group-item-action">
-                        <div class="fw-semibold"><%= n.title %></div>
-                        <small class="text-muted"><%= formatDate(n.createdAt) %></small>
-                    </a>
-                <% }) %>
+            <div class="pd-box" style="position:sticky;top:90px">
+                <span class="kicker">Diğer yazılar</span>
+                <div class="d-grid gap-3 mt-2">
+                    <% otherNews.forEach(n => { %>
+                        <a href="/haber/<%= n.slug %>" class="text-reset text-decoration-none">
+                            <div class="fw-semibold"><%= n.title %></div>
+                            <small class="text-muted"><%= formatDate(n.createdAt) %></small>
+                        </a>
+                    <% }) %>
+                </div>
+                <hr>
+                <a href="/urunler" class="btn btn-ink w-100">Enstrümanları incele</a>
             </div>
         </aside>
     </div>

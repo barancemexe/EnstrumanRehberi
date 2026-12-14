@@ -1,27 +1,29 @@
 <%- include("../partials/site/header") %>
 
-<div class="container">
+<div class="container py-4">
     <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h1 class="h4 mb-4 text-center">Giriş Yap</h1>
-                    <form action="/auth/login" method="post">
-                        <%# CSRF token: her POST formunda bulunmak zorunda %>
-                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                        <input type="hidden" name="url" value="<%= url %>">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">E-posta</label>
-                            <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required autofocus>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Şifre</label>
-                            <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-                        <button type="submit" class="btn btn-dark w-100">Giriş Yap</button>
-                    </form>
-                    <p class="text-center small mt-3 mb-0">Hesabın yok mu? <a href="/auth/register">Üye ol</a></p>
+        <div class="col-md-7 col-lg-5 col-xl-4">
+            <div class="auth-card">
+                <div class="text-center mb-4">
+                    <span class="brand-mark mb-3" style="width:48px;height:48px;font-size:1.4rem"><i class="bi bi-music-note-beamed"></i></span>
+                    <h1 class="h3 mb-1">Tekrar hoş geldin</h1>
+                    <p class="text-muted small mb-0">Favorilerine ve yorumlarına ulaşmak için giriş yap.</p>
                 </div>
+                <form action="/auth/login" method="post">
+                    <%# CSRF token: her POST formunda bulunmak zorunda %>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="url" value="<%= url %>">
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">E-posta</label>
+                        <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required autofocus autocomplete="email">
+                    </div>
+                    <div class="mb-4">
+                        <label for="password" class="form-label small fw-semibold">Şifre</label>
+                        <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-ink w-100 py-2">Giriş yap</button>
+                </form>
+                <p class="text-center small mt-4 mb-0">Hesabın yok mu? <a href="/auth/register">Üye ol</a></p>
             </div>
         </div>
     </div>

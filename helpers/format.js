@@ -27,4 +27,9 @@ function lines(text) {
     return String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 }
 
-module.exports = { formatPrice, priceRange, formatDate, formatDateTime, lines };
+// Seviye etiketinin CSS sınıfı için: "Başlangıç" -> "baslangic"
+function slugLevel(level) {
+    return String(level || "").toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ö/g, "o");
+}
+
+module.exports = { formatPrice, priceRange, formatDate, formatDateTime, lines, slugLevel };

@@ -10,7 +10,7 @@ exports.index = async (req, res, next) => {
             { model: Category, attributes: ["name", "slug"] }
         ];
 
-        const [featured, categories, latestNews] = await Promise.all([
+        const [featured, categories, latestNews, counts] = await Promise.all([
             Product.findAll({
                 where: { isActive: true, isFeatured: true },
                 include: productInclude,
@@ -19,10 +19,11 @@ exports.index = async (req, res, next) => {
             }),
             Category.findAll({
                 attributes: {
-                    include: [[
-                        db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true)"),
-                        "productCount"
-                    ]]
+                    include: [
+                        [db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true)"), "productCount"],
+                        // Kategori kartında gösterilecek görsel: kategorinin öne çıkan ürününün fotoğrafı
+                        [db.literal("(SELECT p.mainImage FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true AND p.mainImage IS NOT NULL ORDER BY p.isFeatured DESC, p.viewCount DESC LIMIT 1)"), "coverImage"]
+                    ]
                 },
                 order: [["sortOrder", "ASC"], ["name", "ASC"]]
             }),
@@ -30,7 +31,8 @@ exports.index = async (req, res, next) => {
                 where: { isActive: true },
                 order: [["createdAt", "DESC"]],
                 limit: 3
-            })
+            }),
+            Promise.all([Product.count({ where: { isActive: true } }), Brand.count(), Category.count()])
         ]);
 
         // Öne çıkan ürün seçilmemişse en son eklenen ürünler gösterilir
@@ -45,7 +47,9 @@ exports.index = async (req, res, next) => {
             title: "Ana Sayfa",
             products,
             categories,
-            latestNews
+            latestNews,
+            heroProducts: products.filter(p => p.mainImage).slice(0, 3),
+            siteCounts: { products: counts[0], brands: counts[1], categories: counts[2] }
         });
     } catch (err) {
         next(err);

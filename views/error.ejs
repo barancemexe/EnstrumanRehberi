@@ -1,10 +1,15 @@
 <%- include("partials/site/header") %>
 
-<div class="container text-center py-5">
-    <div class="display-1 fw-bold text-warning"><%= status %></div>
-    <h1 class="h3 mb-3"><%= status === 404 ? "Sayfa bulunamadı" : status === 403 ? "Erişim engellendi" : "Bir hata oluştu" %></h1>
-    <p class="text-muted"><%= errorMessage %></p>
-    <a href="/" class="btn btn-dark mt-3"><i class="bi bi-house"></i> Ana Sayfaya Dön</a>
+<div class="container py-5">
+    <div class="empty-state py-5">
+        <div class="display-1 display-font text-brass"><%= status %></div>
+        <h1 class="h3 mb-3"><%= status === 404 ? "Bu sayfa bulunamadı" : status === 403 ? "Erişim engellendi" : "Bir şeyler ters gitti" %></h1>
+        <p class="text-muted mx-auto" style="max-width:32rem"><%= errorMessage %></p>
+        <div class="d-flex justify-content-center gap-2 mt-4">
+            <a href="/" class="btn btn-ink"><i class="bi bi-house"></i> Ana sayfa</a>
+            <a href="/urunler" class="btn btn-outline-ink">Enstrümanlar</a>
+        </div>
+    </div>
 </div>
 
 <%- include("partials/site/footer") %>

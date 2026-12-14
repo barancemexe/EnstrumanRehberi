@@ -1,24 +1,27 @@
 <%- include("../partials/site/header") %>
 
 <div class="container">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb small">
-            <li class="breadcrumb-item"><a href="/galeri">Galeri</a></li>
-            <li class="breadcrumb-item active"><%= album.title %></li>
-        </ol>
-    </nav>
-    <h1 class="h3"><%= album.title %></h1>
-    <% if (album.description) { %><p class="text-muted"><%= album.description %></p><% } %>
+    <div class="page-head">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/galeri">Galeri</a></li>
+                <li class="breadcrumb-item active"><%= album.title %></li>
+            </ol>
+        </nav>
+        <h1 class="mb-1"><%= album.title %></h1>
+        <% if (album.description) { %><p class="text-muted mb-0"><%= album.description %></p><% } %>
+    </div>
 
     <% if (album.images.length === 0) { %>
-        <div class="alert alert-light border">Bu albümde henüz fotoğraf yok.</div>
+        <div class="empty-state"><i class="bi bi-image"></i><p class="mt-2 mb-0">Bu albümde henüz fotoğraf yok.</p></div>
     <% } else { %>
         <div class="row g-3">
-            <% album.images.forEach((img, i) => { %>
+            <% album.images.forEach(img => { %>
                 <div class="col-6 col-md-4 col-lg-3">
-                    <a href="#" class="d-block ratio ratio-1x1 gallery-item" data-bs-toggle="modal" data-bs-target="#lightbox" data-src="<%= img.path %>" data-caption="<%= img.caption || '' %>">
-                        <img src="<%= img.path %>" alt="<%= img.caption || album.title %>" class="object-fit-cover rounded-3" loading="lazy">
+                    <a href="#" class="d-block ratio ratio-1x1 gallery-item" data-bs-toggle="modal" data-bs-target="#lightbox" data-src="<%= img.path %>" data-caption="<%= img.caption || '' %>" aria-label="<%= img.caption || 'Fotoğrafı büyüt' %>">
+                        <img src="<%= img.path %>" alt="<%= img.caption || album.title %>" loading="lazy">
                     </a>
+                    <% if (img.caption) { %><small class="d-block text-muted mt-1 text-truncate"><%= img.caption %></small><% } %>
                 </div>
             <% }) %>
         </div>
@@ -28,13 +31,13 @@
 <%# Fotoğrafa tıklanınca büyük gösteren pencere (Bootstrap modal) %>
 <div class="modal fade" id="lightbox" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content bg-dark">
+        <div class="modal-content">
             <div class="modal-header border-0">
-                <span class="text-white-50" id="lightboxCaption"></span>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                <span class="fw-semibold" id="lightboxCaption"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
             </div>
-            <div class="modal-body text-center">
-                <img id="lightboxImage" src="" alt="" class="img-fluid">
+            <div class="modal-body text-center pt-0">
+                <img id="lightboxImage" src="" alt="" class="img-fluid" style="max-height:75vh">
             </div>
         </div>
     </div>

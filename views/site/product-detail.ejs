@@ -1,28 +1,29 @@
 <%- include("../partials/site/header") %>
 
+<% const allImages = [product.mainImage, ...product.images.map(i => i.path)].filter(Boolean);
+   const pros = lines(product.pros), cons = lines(product.cons);
+   const quick = product.specs.slice(0, 4); %>
+
 <div class="container">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb small">
+    <nav aria-label="breadcrumb" class="pt-3">
+        <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
             <li class="breadcrumb-item"><a href="/kategori/<%= product.category.slug %>"><%= product.category.name %></a></li>
-            <li class="breadcrumb-item active"><%= product.name %></li>
+            <li class="breadcrumb-item active"><%= product.brand.name %> <%= product.name %></li>
         </ol>
     </nav>
 
-    <div class="row g-4">
+    <div class="row g-5">
         <%# --- Görseller --- %>
         <div class="col-lg-6">
-            <% const allImages = [product.mainImage, ...product.images.map(i => i.path)].filter(Boolean); %>
-            <div class="card shadow-sm">
-                <div class="ratio ratio-4x3 bg-light">
-                    <img id="mainProductImage" src="<%= allImages[0] || '/static/img/placeholder.svg' %>" alt="<%= product.name %>" class="object-fit-contain p-3">
-                </div>
+            <div class="pd-stage">
+                <img id="mainProductImage" src="<%= allImages[0] || '/static/img/placeholder.svg' %>" alt="<%= product.brand.name %> <%= product.name %>">
             </div>
             <% if (allImages.length > 1) { %>
-                <div class="d-flex flex-wrap gap-2 mt-2">
+                <div class="d-flex flex-wrap gap-2 mt-3">
                     <% allImages.forEach((src, i) => { %>
-                        <button type="button" class="btn p-0 border thumb-btn <%= i === 0 ? 'border-warning' : '' %>" data-src="<%= src %>">
-                            <img src="<%= src %>" alt="" width="72" height="72" class="object-fit-cover">
+                        <button type="button" class="btn thumb-btn <%= i === 0 ? 'is-active' : '' %>" data-src="<%= src %>" aria-label="Görsel <%= i + 1 %>">
+                            <img src="<%= src %>" alt="">
                         </button>
                     <% }) %>
                 </div>
@@ -30,121 +31,148 @@
         </div>
 
         <%# --- Bilgiler --- %>
-        <div class="col-lg-6">
-            <div class="text-muted"><%= product.brand.name %></div>
-            <h1 class="h2"><%= product.name %></h1>
-            <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-                <span class="badge text-bg-dark"><%= product.level %></span>
+        <div class="col-lg-6 pd-info">
+            <span class="kicker"><%= product.brand.name %> · <%= product.category.name %></span>
+            <h1 class="mb-3"><%= product.name %></h1>
+            <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                <span class="level-chip level-<%= slugLevel(product.level) %>"><%= product.level %> seviye</span>
                 <% if (rating.average) { %>
-                    <span class="text-warning"><i class="bi bi-star-fill"></i> <%= rating.average %></span>
-                    <span class="small text-muted">(<%= rating.count %> yorum)</span>
+                    <span><span class="rating-stars"><%= "★".repeat(Math.round(rating.average)) %></span> <strong><%= rating.average %></strong> <small class="text-muted">(<%= rating.count %> yorum)</small></span>
                 <% } %>
-                <span class="small text-muted"><i class="bi bi-eye"></i> <%= product.viewCount + 1 %> görüntülenme</span>
+                <small class="text-muted"><i class="bi bi-eye"></i> <%= product.viewCount + 1 %> görüntülenme</small>
             </div>
-            <p class="lead"><%= product.summary %></p>
-            <div class="fs-4 fw-bold text-success mb-3"><%= priceRange(product.minPrice, product.maxPrice) %></div>
+            <p class="lead text-muted"><%= product.summary %></p>
 
-            <div class="d-flex flex-wrap gap-2 mb-4">
-                <form action="/favori/<%= product.id %>" method="post">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn <%= isFavorite ? 'btn-danger' : 'btn-outline-danger' %>">
-                        <i class="bi <%= isFavorite ? 'bi-heart-fill' : 'bi-heart' %>"></i> <%= isFavorite ? 'Favorilerde' : 'Favoriye Ekle' %>
-                    </button>
-                </form>
-                <form action="/karsilastir/<%= product.id %>/<%= inCompare ? 'cikar' : 'ekle' %>" method="post">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <button class="btn <%= inCompare ? 'btn-secondary' : 'btn-outline-secondary' %>">
-                        <i class="bi bi-layout-split"></i> <%= inCompare ? 'Karşılaştırmadan Çıkar' : 'Karşılaştır' %>
-                    </button>
-                </form>
-                <% if (product.manufacturerUrl) { %>
-                    <a href="<%= product.manufacturerUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark">
-                        <i class="bi bi-box-arrow-up-right"></i> Üretici Sayfası
-                    </a>
-                <% } %>
-            </div>
-
-            <% const pros = lines(product.pros), cons = lines(product.cons); %>
-            <% if (pros.length || cons.length) { %>
-                <div class="row g-3">
-                    <div class="col-sm-6">
-                        <h2 class="h6 text-success"><i class="bi bi-plus-circle"></i> Artıları</h2>
-                        <ul class="small"><% pros.forEach(p => { %><li><%= p %></li><% }) %></ul>
+            <div class="pd-box my-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+                    <div>
+                        <div class="pd-note">Türkiye'de yaklaşık fiyat aralığı</div>
+                        <div class="pd-price"><%= priceRange(product.minPrice, product.maxPrice) %></div>
                     </div>
-                    <div class="col-sm-6">
-                        <h2 class="h6 text-danger"><i class="bi bi-dash-circle"></i> Eksileri</h2>
-                        <ul class="small"><% cons.forEach(c => { %><li><%= c %></li><% }) %></ul>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form action="/favori/<%= product.id %>" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="btn <%= isFavorite ? 'btn-danger' : 'btn-outline-ink' %>" title="Favori">
+                                <i class="bi <%= isFavorite ? 'bi-heart-fill' : 'bi-heart' %>"></i> <%= isFavorite ? 'Favorilerde' : 'Favori' %>
+                            </button>
+                        </form>
+                        <form action="/karsilastir/<%= product.id %>/<%= inCompare ? 'cikar' : 'ekle' %>" method="post">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button class="btn <%= inCompare ? 'btn-ink' : 'btn-brass' %>">
+                                <i class="bi bi-layout-split"></i> <%= inCompare ? 'Listeden çıkar' : 'Karşılaştır' %>
+                            </button>
+                        </form>
                     </div>
                 </div>
+                <% if (quick.length) { %>
+                    <div class="quick-specs mt-4">
+                        <% quick.forEach(s => { %><div><span><%= s.name %></span><strong><%= s.value %></strong></div><% }) %>
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (product.manufacturerUrl) { %>
+                <a href="<%= product.manufacturerUrl %>" target="_blank" rel="noopener noreferrer" class="small">
+                    <i class="bi bi-box-arrow-up-right"></i> <%= product.brand.name %> resmî sitesi
+                </a>
             <% } %>
         </div>
     </div>
 
-    <div class="row g-4 mt-2">
+    <div class="row g-5 mt-1">
         <div class="col-lg-7">
             <% if (product.description) { %>
-                <h2 class="h5">Açıklama</h2>
-                <div class="product-description mb-4"><%- product.description %></div>
+                <span class="kicker">İnceleme</span>
+                <h2 class="h3 mb-3">Bu enstrüman hakkında</h2>
+                <div class="prose mb-4"><%- product.description %></div>
+            <% } %>
+
+            <% if (pros.length || cons.length) { %>
+                <div class="row g-3 pros-cons">
+                    <div class="col-sm-6">
+                        <div class="pd-box h-100">
+                            <h3 class="h6 mb-3 text-success">Artıları</h3>
+                            <ul class="pros p-0 mb-0"><% pros.forEach(p => { %><li><%= p %></li><% }) %></ul>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="pd-box h-100">
+                            <h3 class="h6 mb-3 text-danger">Eksileri</h3>
+                            <ul class="cons p-0 mb-0"><% cons.forEach(c => { %><li><%= c %></li><% }) %></ul>
+                        </div>
+                    </div>
+                </div>
             <% } %>
         </div>
         <div class="col-lg-5">
-            <h2 class="h5">Teknik Özellikler</h2>
-            <% if (product.specs.length) { %>
-                <table class="table table-sm table-striped">
-                    <tbody>
-                        <% product.specs.forEach(s => { %>
-                            <tr><th class="w-50"><%= s.name %></th><td><%= s.value %></td></tr>
-                        <% }) %>
-                    </tbody>
-                </table>
-            <% } else { %>
-                <p class="text-muted small">Teknik özellik eklenmemiş.</p>
-            <% } %>
+            <div class="pd-box">
+                <span class="kicker">Teknik özellikler</span>
+                <% if (product.specs.length) { %>
+                    <table class="spec-table mt-2">
+                        <tbody>
+                            <% product.specs.forEach(s => { %><tr><th><%= s.name %></th><td><%= s.value %></td></tr><% }) %>
+                        </tbody>
+                    </table>
+                <% } else { %>
+                    <p class="text-muted small mb-0">Teknik özellik eklenmemiş.</p>
+                <% } %>
+            </div>
         </div>
     </div>
 
     <%# --- Yorumlar --- %>
-    <section id="yorumlar" class="mt-4">
-        <h2 class="h5">Yorumlar</h2>
-        <% if (currentUser) { %>
-            <form action="/urun/<%= product.slug %>/yorum" method="post" class="card card-body shadow-sm mb-3">
-                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                <div class="row g-2">
-                    <div class="col-sm-3">
-                        <select name="rating" class="form-select" required>
-                            <option value="">Puan</option>
-                            <% for (let i = 5; i >= 1; i--) { %><option value="<%= i %>"><%= "★".repeat(i) %></option><% } %>
+    <section id="yorumlar" class="mt-5">
+        <span class="kicker">Kullanıcı yorumları</span>
+        <h2 class="h3 mb-3">Yorumlar <small class="text-muted fs-6">(<%= comments.length %>)</small></h2>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <% if (currentUser) { %>
+                    <form action="/urun/<%= product.slug %>/yorum" method="post" class="pd-box">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <label class="form-label fw-semibold" for="rating">Puanın</label>
+                        <select id="rating" name="rating" class="form-select mb-3" required>
+                            <option value="">Seç</option>
+                            <% for (let i = 5; i >= 1; i--) { %><option value="<%= i %>"><%= "★".repeat(i) %> (<%= i %>)</option><% } %>
                         </select>
+                        <label class="form-label fw-semibold" for="content">Yorumun</label>
+                        <textarea id="content" name="content" class="form-control mb-3" rows="4" placeholder="Bu enstrüman hakkındaki deneyimin..." required minlength="3" maxlength="1000"></textarea>
+                        <button class="btn btn-ink w-100">Yorum gönder</button>
+                        <p class="small text-muted mt-2 mb-0">Yorumlar onaylandıktan sonra yayınlanır.</p>
+                    </form>
+                <% } else { %>
+                    <div class="pd-box text-center">
+                        <i class="bi bi-chat-square-text fs-2 text-brass"></i>
+                        <p class="mt-2">Yorum yazmak için giriş yapmalısın.</p>
+                        <a href="/auth/login?url=/urun/<%= product.slug %>" class="btn btn-ink">Giriş yap</a>
                     </div>
-                    <div class="col-sm-9">
-                        <textarea name="content" class="form-control" rows="2" placeholder="Bu enstrüman hakkındaki düşüncelerin..." required minlength="3" maxlength="1000"></textarea>
-                    </div>
-                </div>
-                <button class="btn btn-dark btn-sm mt-2 align-self-end">Yorum Gönder</button>
-            </form>
-        <% } else { %>
-            <p class="small"><a href="/auth/login?url=/urun/<%= product.slug %>">Giriş yaparak</a> yorum yazabilirsin.</p>
-        <% } %>
-
-        <% if (comments.length === 0) { %>
-            <p class="text-muted small">Henüz yorum yapılmamış.</p>
-        <% } %>
-        <% comments.forEach(c => { %>
-            <div class="border-bottom py-2">
-                <div class="d-flex justify-content-between">
-                    <strong><%= c.user.name %> <%= c.user.surname.charAt(0) %>.</strong>
-                    <span class="text-warning small"><%= "★".repeat(c.rating) %><span class="text-muted"><%= "★".repeat(5 - c.rating) %></span></span>
-                </div>
-                <p class="mb-1"><%= c.content %></p>
-                <small class="text-muted"><%= formatDate(c.createdAt) %></small>
+                <% } %>
             </div>
-        <% }) %>
+            <div class="col-lg-7">
+                <% if (comments.length === 0) { %>
+                    <p class="text-muted">Henüz yorum yapılmamış. İlk yorumu sen yaz!</p>
+                <% } %>
+                <% comments.forEach(c => { %>
+                    <div class="comment d-flex gap-3">
+                        <span class="avatar"><%= c.user.name.charAt(0) %></span>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <strong><%= c.user.name %> <%= c.user.surname.charAt(0) %>.</strong>
+                                <small class="text-muted"><%= formatDate(c.createdAt) %></small>
+                            </div>
+                            <div class="rating-stars small"><%= "★".repeat(c.rating) %><span class="text-muted opacity-25"><%= "★".repeat(5 - c.rating) %></span></div>
+                            <p class="mb-0 mt-1"><%= c.content %></p>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </div>
     </section>
 
     <% if (related.length) { %>
         <section class="mt-5">
-            <h2 class="h5 mb-3">Benzer Enstrümanlar</h2>
-            <div class="row g-3">
+            <span class="kicker">Aynı kategoriden</span>
+            <h2 class="h3 mb-4">Benzer enstrümanlar</h2>
+            <div class="row g-4">
                 <% related.forEach(p => { %>
                     <div class="col-6 col-md-3"><%- include("../partials/site/product-card", { product: p }) %></div>
                 <% }) %>

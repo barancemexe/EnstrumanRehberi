@@ -1,22 +1,27 @@
 <%- include("../partials/site/header") %>
 
 <div class="container">
-    <h1 class="h3 mb-4"><i class="bi bi-images"></i> Galeri</h1>
+    <div class="page-head">
+        <span class="kicker">Resim galerisi</span>
+        <h1 class="mb-1">Galeri</h1>
+        <p class="text-muted mb-0">Albümlere ayrılmış enstrüman fotoğrafları.</p>
+    </div>
     <% if (albums.length === 0) { %>
-        <div class="alert alert-light border">Henüz albüm eklenmemiş.</div>
+        <div class="empty-state"><i class="bi bi-images"></i><p class="mt-2 mb-0">Henüz albüm eklenmemiş.</p></div>
     <% } else { %>
         <div class="row g-4">
             <% albums.forEach(a => { %>
-                <div class="col-sm-6 col-lg-4">
-                    <div class="card h-100 shadow-sm">
-                        <div class="ratio ratio-16x9 bg-light">
-                            <img src="<%= a.coverImage || '/static/img/placeholder.svg' %>" alt="<%= a.title %>" class="object-fit-cover">
+                <div class="col-sm-6 col-lg-3">
+                    <a href="/galeri/<%= a.slug %>" class="album-card">
+                        <div class="album-cover"><img src="<%= a.coverImage || '/static/img/placeholder.svg' %>" alt="<%= a.title %>" loading="lazy"></div>
+                        <div class="p-3 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="h6 mb-0"><%= a.title %></h2>
+                                <small class="text-muted"><%= a.get("imageCount") %> fotoğraf</small>
+                            </div>
+                            <span class="tile-arrow"><i class="bi bi-arrow-up-right"></i></span>
                         </div>
-                        <div class="card-body">
-                            <h2 class="h5"><a href="/galeri/<%= a.slug %>" class="stretched-link text-decoration-none text-dark"><%= a.title %></a></h2>
-                            <small class="text-muted"><%= a.get("imageCount") %> fotoğraf</small>
-                        </div>
-                    </div>
+                    </a>
                 </div>
             <% }) %>
         </div>

@@ -5,8 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".thumb-btn").forEach(btn => {
         btn.addEventListener("click", () => {
             mainImage.src = btn.dataset.src;
-            document.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("border-warning"));
-            btn.classList.add("border-warning");
+            document.querySelectorAll(".thumb-btn").forEach(b => b.classList.remove("is-active"));
+            btn.classList.add("is-active");
         });
     });
 
