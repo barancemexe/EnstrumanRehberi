@@ -15,11 +15,11 @@
                     <input type="hidden" name="url" value="<%= url %>">
                     <div class="mb-3">
                         <label for="email" class="form-label small fw-semibold">E-posta</label>
-                        <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required autofocus autocomplete="email">
+                        <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required maxlength="150" autofocus autocomplete="email">
                     </div>
                     <div class="mb-4">
                         <label for="password" class="form-label small fw-semibold">Şifre</label>
-                        <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+                        <input type="password" class="form-control" id="password" name="password" required maxlength="72" autocomplete="current-password">
                     </div>
                     <button type="submit" class="btn btn-ink w-100 py-2">Giriş yap</button>
                 </form>

@@ -3,6 +3,7 @@ const db = require("../../data/db");
 const { Brand } = require("../../models/associations");
 const uniqueSlug = require("../../helpers/uniqueSlug");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
+const v = require("../../helpers/validate");
 
 const FOLDER = "brands";
 
@@ -17,8 +18,11 @@ function readForm(body) {
 
 function validate(data) {
     const errors = [];
-    if (!data.name) errors.push("Marka adı zorunludur.");
-    if (data.website && !/^https?:\/\//i.test(data.website)) errors.push("Web sitesi http:// veya https:// ile başlamalıdır.");
+    // Uzunluklar models/brand.js ile aynı: name STRING(100), country STRING(100), website STRING(255)
+    v.text(errors, data.name, "Marka adı", { required: true, max: 100 });
+    v.text(errors, data.country, "Ülke", { max: 100 });
+    v.url(errors, data.website, "Web sitesi", { max: 255 });
+    v.text(errors, data.description, "Açıklama", { max: 5000, multiline: true });
     return errors;
 }
 

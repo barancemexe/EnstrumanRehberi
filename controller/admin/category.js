@@ -3,6 +3,7 @@ const db = require("../../data/db");
 const { Category } = require("../../models/associations");
 const uniqueSlug = require("../../helpers/uniqueSlug");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
+const v = require("../../helpers/validate");
 
 const FOLDER = "categories";
 
@@ -19,8 +20,11 @@ function readForm(body) {
 // Kategori ağacı iki seviyelidir: ana grup > alt kategori
 async function validate(data, currentId = null) {
     const errors = [];
-    if (!data.name) errors.push("Kategori adı zorunludur.");
-    if (data.name.length > 100) errors.push("Kategori adı en fazla 100 karakter olabilir.");
+    // Uzunluklar models/category.js ile aynı: name STRING(100), icon STRING(50)
+    v.text(errors, data.name, "Kategori adı", { required: true, max: 100 });
+    v.text(errors, data.description, "Açıklama", { max: 5000, multiline: true });
+    v.text(errors, data.icon, "İkon", { max: 50 });
+    v.icon(errors, data.icon);
     if (data.parentId) {
         if (data.parentId === currentId) errors.push("Bir kategori kendisinin üst kategorisi olamaz.");
         const parent = await Category.findByPk(data.parentId);

@@ -4,9 +4,9 @@ const { Op } = require("sequelize");
 const { User, Role } = require("../../models/associations");
 const paginate = require("../../helpers/pagination");
 const ROLES = require("../../helpers/roles");
+const v = require("../../helpers/validate");
 
 const PER_PAGE = 25;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readForm(body) {
     return {
@@ -20,12 +20,12 @@ function readForm(body) {
 
 async function validate(data, password, { isNew, userId }) {
     const errors = [];
-    if (!data.name) errors.push("Ad zorunludur.");
-    if (!data.surname) errors.push("Soyad zorunludur.");
-    if (!EMAIL_REGEX.test(data.email)) errors.push("Geçerli bir e-posta girin.");
+    v.personName(errors, data.name, "Ad");
+    v.personName(errors, data.surname, "Soyad");
+    v.email(errors, data.email);
     if (!data.roleId || !(await Role.findByPk(data.roleId))) errors.push("Geçerli bir rol seçin.");
-    if (isNew && password.length < 6) errors.push("Şifre en az 6 karakter olmalıdır.");
-    if (!isNew && password && password.length < 6) errors.push("Yeni şifre en az 6 karakter olmalıdır.");
+    // Yeni kullanıcıda şifre zorunlu; düzenlemede boş bırakılırsa şifre değişmez
+    v.password(errors, password, isNew ? {} : { required: false, label: "Yeni şifre" });
 
     const where = { email: data.email };
     if (userId) where.id = { [Op.ne]: userId };

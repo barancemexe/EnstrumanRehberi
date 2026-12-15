@@ -4,6 +4,7 @@ const uniqueSlug = require("../../helpers/uniqueSlug");
 const paginate = require("../../helpers/pagination");
 const { youtubeId } = require("../../helpers/format");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
+const v = require("../../helpers/validate");
 
 const FOLDER = "news";
 const PER_PAGE = 20;
@@ -22,9 +23,12 @@ function readForm(body) {
 function validate(data) {
     const errors = [];
     if (data.videoUrl && !youtubeId(data.videoUrl)) errors.push("Video linki geçerli bir YouTube adresi olmalıdır.");
-    if (!data.title) errors.push("Başlık zorunludur.");
-    if (!data.content) errors.push("İçerik boş olamaz.");
-    if (data.summary.length > 500) errors.push("Özet en fazla 500 karakter olabilir.");
+    // Uzunluklar models/news.js ile aynı: title STRING(200), summary STRING(500), videoUrl STRING(255)
+    v.text(errors, data.title, "Başlık", { required: true, max: 200 });
+    v.text(errors, data.summary, "Özet", { max: 500, multiline: true });
+    v.text(errors, data.content, "İçerik", { required: true, max: 100000, multiline: true });
+    v.text(errors, data.videoUrl, "Video linki", { max: 255 });
+    v.text(errors, data.sources, "Kaynakça", { max: 10000, multiline: true });
     return errors;
 }
 

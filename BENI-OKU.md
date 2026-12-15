@@ -107,6 +107,21 @@ Arama `controller/site/product.js` (list) ve `helpers/search.js` içindedir:
 - Arama metni bir kategori adıyla birebir aynıysa o kategoriye filtrelenir ("elektro gitar").
 - Varsayılan sıralamada adı aranan kelimeyle başlayan ürünler önce gelir.
 
+## Form doğrulama
+
+Tüm formlar sunucu tarafında `helpers/validate.js` ile kontrol edilir (tarayıcıdaki `required`/`maxlength` atlatılabilir):
+- **E-posta:** tek `@`, yerel kısımda harf/rakam ve `. _ % + -` (nokta ile başlayıp bitemez, `..` olamaz),
+  alan adında harf/rakam/tire, uzantı en az 2 harf, en fazla 150 karakter. `ali@@x.com`, `.ali@x.com`, `ali@x.c` reddedilir.
+- **Ad / soyad:** sadece harf (Türkçe dahil), kelimeler arasında boşluk, `'` veya `-`; 2-100 karakter.
+- **Şifre:** en az 6 karakter, en fazla 72 bayt (bcrypt sınırı).
+- **Metin alanları:** görünmeyen kontrol karakterleri reddedilir; tek satırlık alanlarda satır sonu olamaz;
+  uzunluk sınırları veri tabanı sütunlarıyla aynıdır (`models/*.js` içindeki `STRING(n)`).
+- **Adresler:** `http://` veya `https://` ile başlayan gerçek bir adres olmalı (`javascript:` reddedilir).
+- **Yorum puanı:** tam olarak 1-5 arası bir rakam; **kategori ikonu:** `bi-...` biçiminde.
+
+Kullanan dosyalar: `controller/auth.js`, `controller/admin/{user,brand,category,news,gallery,product}.js`,
+`controller/site/product.js` (yorum).
+
 ## Örnek içerik (seed)
 
 İlk kurulumda (ürün tablosu boşken) `models/dummy-data.js`, `models/seed-content.js` ve

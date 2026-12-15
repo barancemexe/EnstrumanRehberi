@@ -3,8 +3,7 @@ const bcrypt = require("bcrypt"); // npm install bcrypt
 const { User, Role } = require("../models/associations");
 const ROLES = require("../helpers/roles");
 const { safeUrl } = require("../helpers/redirect");
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const v = require("../helpers/validate"); // e-posta, ad ve şifre kuralları
 
 // GET /auth/login
 exports.get_login = (req, res) => {
@@ -22,6 +21,12 @@ exports.post_login = async (req, res, next) => {
     const password = String(req.body.password || "");
     const returnUrl = req.body.url || "";
     const loginPage = "/auth/login" + (returnUrl ? "?url=" + encodeURIComponent(returnUrl) : "");
+
+    // Biçimi bozuk e-posta veya boş şifre: veri tabanına hiç sorulmadan geri gönderilir
+    if (!v.isEmail(email) || !password) {
+        req.session.message = { text: "Geçerli bir e-posta adresi ve şifre girin.", class: "danger" };
+        return res.redirect(loginPage);
+    }
 
     try {
         const user = await User.findOne({
@@ -81,11 +86,12 @@ exports.post_register = async (req, res, next) => {
 
     try {
         // Sunucu tarafı doğrulama (tarayıcıdaki "required" kolayca atlatılabilir, asıl kontrol burada)
+        // Kurallar helpers/validate.js içinde: ad/soyad sadece harf, e-posta biçimi, şifre 6-72 bayt
         const errors = [];
-        if (!old.name) errors.push("Ad alanı zorunludur.");
-        if (!old.surname) errors.push("Soyad alanı zorunludur.");
-        if (!EMAIL_REGEX.test(old.email)) errors.push("Geçerli bir e-posta adresi girin.");
-        if (password.length < 6) errors.push("Şifre en az 6 karakter olmalıdır.");
+        v.personName(errors, old.name, "Ad");
+        v.personName(errors, old.surname, "Soyad");
+        v.email(errors, old.email);
+        v.password(errors, password);
         if (password !== passwordAgain) errors.push("Şifreler birbiriyle eşleşmiyor.");
         if (errors.length === 0 && await User.findOne({ where: { email: old.email } })) {
             errors.push("Bu e-posta adresiyle kayıtlı bir hesap zaten var.");

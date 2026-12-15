@@ -23,6 +23,7 @@ const SORT_OPTIONS = {
 
 // Arama mantığı (Türkçe karakter, çoğul eki, eşanlamlı, model kodu) helpers/search.js içindedir
 const search = require("../../helpers/search");
+const v = require("../../helpers/validate");
 
 const toInt = (v) => {
     const n = parseInt(v, 10);
@@ -217,13 +218,18 @@ exports.post_comment = async (req, res, next) => {
         if (!product) return next();
 
         const content = String(req.body.content || "").trim();
-        const rating = parseInt(req.body.rating, 10);
+        const ratingText = String(req.body.rating || "");
         const backTo = `/urun/${product.slug}#yorumlar`;
 
-        if (content.length < 3 || content.length > 1000 || !(rating >= 1 && rating <= 5)) {
-            req.session.message = { text: "Yorum 3-1000 karakter arasında olmalı ve 1-5 arası puan seçilmelidir.", class: "warning" };
+        // Puan tam olarak "1"-"5" olmalı ("5abc" veya "4.5" kabul edilmez); yorum 3-1000 karakter, görünmeyen karakter yok
+        const errors = [];
+        v.text(errors, content, "Yorum", { required: true, min: 3, max: 1000, multiline: true });
+        if (!/^[1-5]$/.test(ratingText)) errors.push("1-5 arası bir puan seçilmelidir.");
+        if (errors.length) {
+            req.session.message = { text: errors.join(" "), class: "warning" };
             return res.redirect(backTo);
         }
+        const rating = Number(ratingText);
 
         // Admin ve editör yorumları direkt yayınlanır, üyelerinki onay bekler
         const autoApprove = ROLES.PANEL.includes(req.session.user.role);

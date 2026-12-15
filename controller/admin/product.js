@@ -5,12 +5,15 @@ const { Product, Category, Brand, ProductSpec, ProductImage } = require("../../m
 const uniqueSlug = require("../../helpers/uniqueSlug");
 const paginate = require("../../helpers/pagination");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
+const v = require("../../helpers/validate");
 
 const FOLDER = "products";
 const PER_PAGE = 20;
+const MAX_PRICE = 100000000; // 100 milyon TL: INTEGER.UNSIGNED sütununun taşmasını önler
 
-const toInt = (v) => {
-    const n = parseInt(String(v || "").replace(/\D/g, ""), 10);
+// "12.000" -> 12000 (rakam dışı karakterler atılır)
+const toInt = (value) => {
+    const n = parseInt(String(value || "").replace(/\D/g, ""), 10);
     return Number.isFinite(n) ? n : null;
 };
 
@@ -42,14 +45,23 @@ function readSpecs(body) {
         .map((s, i) => ({ ...s, sortOrder: i }));
 }
 
-function validate(data) {
+// Uzunluklar models/product.js ve models/productSpec.js ile aynı
+function validate(data, specs = []) {
     const errors = [];
-    if (!data.name) errors.push("Ürün adı zorunludur.");
+    v.text(errors, data.name, "Ürün adı", { required: true, max: 150 });
     if (!data.categoryId) errors.push("Kategori seçmelisiniz.");
     if (!data.brandId) errors.push("Marka seçmelisiniz.");
-    if (data.summary.length > 500) errors.push("Kısa açıklama en fazla 500 karakter olabilir.");
+    v.text(errors, data.summary, "Kısa açıklama", { max: 500, multiline: true });
+    v.text(errors, data.description, "Açıklama", { max: 100000, multiline: true });
+    v.text(errors, data.pros, "Artılar", { max: 5000, multiline: true });
+    v.text(errors, data.cons, "Eksiler", { max: 5000, multiline: true });
+    if ((data.minPrice || 0) > MAX_PRICE || (data.maxPrice || 0) > MAX_PRICE) errors.push("Fiyat en fazla 100.000.000 TL olabilir.");
     if (data.minPrice && data.maxPrice && data.minPrice > data.maxPrice) errors.push("En düşük fiyat en yüksek fiyattan büyük olamaz.");
-    if (data.manufacturerUrl && !/^https?:\/\//i.test(data.manufacturerUrl)) errors.push("Üretici linki http:// veya https:// ile başlamalıdır.");
+    v.url(errors, data.manufacturerUrl, "Üretici linki", { max: 500 });
+    specs.forEach((s, i) => {
+        v.text(errors, s.name, `${i + 1}. özellik adı`, { max: 100 });
+        v.text(errors, s.value, `${i + 1}. özellik değeri`, { max: 255 });
+    });
     return errors;
 }
 
@@ -112,7 +124,7 @@ exports.post_create = async (req, res, next) => {
     try {
         const data = readForm(req.body);
         const specs = readSpecs(req.body);
-        const errors = validate(data);
+        const errors = validate(data, specs);
         if (errors.length) {
             deleteUploaded(req);
             return await renderForm(res, { title: "Ürün Ekle", item: data, specs, action: "/admin/urunler/ekle", errors, status: 400 });
@@ -173,7 +185,7 @@ exports.post_edit = async (req, res, next) => {
 
         const data = readForm(req.body);
         const specs = readSpecs(req.body);
-        const errors = validate(data);
+        const errors = validate(data, specs);
         if (errors.length) {
             deleteUploaded(req);
             return await renderForm(res, {

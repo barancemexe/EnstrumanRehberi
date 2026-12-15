@@ -3,6 +3,7 @@ const db = require("../../data/db");
 const { GalleryAlbum, GalleryImage } = require("../../models/associations");
 const uniqueSlug = require("../../helpers/uniqueSlug");
 const { publicPath, deleteFile, deleteUploaded } = require("../../helpers/files");
+const v = require("../../helpers/validate");
 
 const FOLDER = "gallery";
 
@@ -12,6 +13,14 @@ function readForm(body) {
         description: String(body.description || "").trim(),
         isActive: body.isActive === "on"
     };
+}
+
+// Uzunluklar models/galleryAlbum.js ile aynı: title STRING(150)
+function validate(data) {
+    const errors = [];
+    v.text(errors, data.title, "Albüm adı", { required: true, max: 150 });
+    v.text(errors, data.description, "Açıklama", { max: 5000, multiline: true });
+    return errors;
 }
 
 function renderForm(res, { title, item, action, errors = [], status = 200 }) {
@@ -42,9 +51,10 @@ exports.get_create = (req, res) => {
 exports.post_create = async (req, res, next) => {
     try {
         const data = readForm(req.body);
-        if (!data.title) {
+        const errors = validate(data);
+        if (errors.length) {
             deleteUploaded(req);
-            return renderForm(res, { title: "Albüm Ekle", item: data, action: "/admin/galeri/ekle", errors: ["Albüm adı zorunludur."], status: 400 });
+            return renderForm(res, { title: "Albüm Ekle", item: data, action: "/admin/galeri/ekle", errors, status: 400 });
         }
 
         data.slug = await uniqueSlug(GalleryAlbum, data.title);
@@ -76,11 +86,12 @@ exports.post_edit = async (req, res, next) => {
         if (!album) return next();
 
         const data = readForm(req.body);
-        if (!data.title) {
+        const errors = validate(data);
+        if (errors.length) {
             deleteUploaded(req);
             return renderForm(res, {
                 title: "Albüm Düzenle", item: { ...album.get(), ...data },
-                action: `/admin/galeri/${album.id}/duzenle`, errors: ["Albüm adı zorunludur."], status: 400
+                action: `/admin/galeri/${album.id}/duzenle`, errors, status: 400
             });
         }
 
@@ -143,8 +154,16 @@ exports.post_images = async (req, res, next) => {
             return res.redirect(`/admin/galeri/${album.id}/fotograflar`);
         }
 
-        const start = await GalleryImage.count({ where: { albumId: album.id } });
         const caption = String(req.body.caption || "").trim() || null;
+        const errors = [];
+        v.text(errors, caption, "Fotoğraf açıklaması", { max: 255 });   // galleryImages.caption = STRING(255)
+        if (errors.length) {
+            deleteUploaded(req);
+            req.session.message = { text: errors.join(" "), class: "warning" };
+            return res.redirect(`/admin/galeri/${album.id}/fotograflar`);
+        }
+
+        const start = await GalleryImage.count({ where: { albumId: album.id } });
 
         await GalleryImage.bulkCreate(files.map((f, i) => ({
             path: publicPath(FOLDER, f), caption, sortOrder: start + i, albumId: album.id

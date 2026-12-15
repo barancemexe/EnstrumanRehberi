@@ -22,7 +22,7 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label" for="icon">İkon</label>
-                <input type="text" class="form-control" id="icon" name="icon" value="<%= item.icon || 'bi-music-note-beamed' %>">
+                <input type="text" class="form-control" id="icon" name="icon" value="<%= item.icon || 'bi-music-note-beamed' %>" maxlength="50" pattern="bi-[a-z0-9]+(-[a-z0-9]+)*" title="Örn. bi-music-note">
                 <div class="form-text"><a href="https://icons.getbootstrap.com/" target="_blank">Bootstrap Icons</a> adı</div>
             </div>
             <div class="col-md-3">
