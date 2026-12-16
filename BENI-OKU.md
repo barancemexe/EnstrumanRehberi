@@ -87,10 +87,10 @@ Giriş adresi: <http://localhost:3000/admin> (giriş yapılmamışsa otomatik ol
 
 ## Kategori yapısı
 
-Kategoriler iki seviyelidir (`categories.parentId`): 8 ana grup ve 43 alt kategori.
-Telli (elektro, akustik, klasik gitar, bas, ukulele, mandolin, banjo) · Yaylı (viyola, çello, keman) ·
-Tuşlu (dijital piyano, MIDI klavye, taşınabilir klavye, synthesizer, akordeon) ·
-Vurmalı (bateri, zil, cajon, trampet, perküsyon) · Üflemeli (saksafon, klarnet, flüt, trompet, mızıka) ·
+Kategoriler iki seviyelidir (`categories.parentId`): 8 ana grup ve 48 alt kategori.
+Telli (elektro, akustik, klasik gitar, bas, ukulele, mandolin, banjo, ud) · Yaylı (viyola, çello, keman, kontrbas) ·
+Tuşlu (dijital piyano, MIDI klavye, taşınabilir klavye, synthesizer, akordeon, akustik piyano) ·
+Vurmalı (bateri, zil, cajon, trampet, perküsyon, darbuka) · Üflemeli (saksafon, klarnet, flüt, trompet, mızıka, trombon) ·
 Amfi ve Efekt (amfi, efekt pedalı) · Stüdyo ve Kayıt (ses kartı, mikrofon, kulaklık, stüdyo monitörü, mikser, kayıt cihazı) ·
 Aksesuar ve Parçalar (gitar teli, pena, baget, kamış, akort cihazı, kapo, davul derisi, gitar manyetiği, çanta ve kılıf, stand).
 Marka dizini: `/markalar` (A-Z), marka sayfası: `/marka/:slug`.
@@ -104,8 +104,27 @@ Arama `controller/site/product.js` (list) ve `helpers/search.js` içindedir:
 - Eşanlamlılar kelimeye ek seçenek olur: "davul" → davul + bateri, "akordiyon" → akordeon.
 - Kelime başı eşleşme: "tel" → Gitar Teli bulunur, "Castelli" gibi metin içi eşleşmeler bulunmaz.
 - Aşamalar: 1) ad/marka/kategori 2) + kısa açıklama 3) boşluk/tire yok sayılarak model kodu ("sm-58", "lespaul").
-- Arama metni bir kategori adıyla birebir aynıysa o kategoriye filtrelenir ("elektro gitar").
+- Kategori grup adları da aranır: "yaylı", "Üflemeli", "aksesuar" (ürünün kategorisinin üst grubu, `category->parent` JOIN).
+- Arama metni bir kategori adıyla birebir aynıysa o kategoriye geçilir ("elektro gitar", "Yaylı Çalgılar").
 - Varsayılan sıralamada adı aranan kelimeyle başlayan ürünler önce gelir.
+- **Canlı öneriler:** arama kutusuna her harf yazıldığında `GET /api/arama-onerileri?q=...` (JSON) çağrılır;
+  kutunun altında kategori, marka ve ürün önerileri görselleriyle açılır (`public/js/search-suggest.js`).
+  ↓ ↑ ile gezinilir, Enter ile seçilir, Esc ile kapanır. Büyük/küçük harf ve Türkçe karakter fark etmez.
+
+## Üyelik, giriş ve şifremi unuttum
+
+`controller/auth.js`, `routes/auth.js`, `views/auth/*.ejs`, `public/js/auth.js`:
+- **Kayıt** (`/auth/register`): ad, soyad, e-posta, şifre, şifre tekrarı, kullanım koşulları onayı. Bilgiler `users`
+  tablosuna yazılır (şifre bcrypt ile). Kayıttan sonra kullanıcı otomatik giriş yapar ve hoş geldin e-postası gönderilir.
+- **Şifre göster/gizle:** şifre alanları gizli (`type="password"`) gelir; göz simgesi `type="text"` yapar
+  (`views/partials/site/password-field.ejs`). Kayıtta şifre gücü, kurallar ve "şifreler eşleşiyor" anlık gösterilir.
+- **Giriş** (`/auth/login`): "Beni hatırla" işaretliyse oturum 30 gün, değilse 24 saat sürer.
+- **Şifremi unuttum** (`/auth/sifremi-unuttum`): e-postaya 60 dakika geçerli, tek kullanımlık bağlantı gider
+  (`/auth/sifre-sifirla/:token`). Veri tabanında anahtarın kendisi değil SHA-256 özeti saklanır
+  (`users.resetTokenHash`, `users.resetTokenExpires`). Kayıtlı olmayan e-postaya da aynı cevap verilir.
+- **E-postalar:** proje yerelde çalıştığı için gerçek SMTP yerine `storage/mailbox/` klasörüne yazılır ve
+  **`/posta-kutusu`** sayfasından okunur (sadece `NODE_ENV` production değilken). Gönderim kodu: `helpers/mailer.js`,
+  şablonlar: `helpers/mailTemplates.js`. `.env` içinde `APP_URL` verilirse e-postadaki bağlantılar o adresi kullanır.
 
 ## Form doğrulama
 
@@ -126,8 +145,8 @@ Kullanan dosyalar: `controller/auth.js`, `controller/admin/{user,brand,category,
 
 İlk kurulumda (ürün tablosu boşken) `models/dummy-data.js`, `models/seed-content.js` ve
 `models/seed-content-extra.js`, `models/seed-content-brands.js`, `models/seed-content-more.js`,
-`models/seed-content-mega.js` dosyalarındaki verileri yükler: 101 marka, 43 kategoride 206 ürün,
-14 haber ve duyuru (`seed-news-more.js`; kaynakça:
+`models/seed-content-mega.js`, `models/seed-content-store.js` dosyalarındaki verileri yükler:
+157 marka, 48 kategoride 623 ürün, 14 haber ve duyuru (`seed-news-more.js`; kaynakça:
 `seed-news-sources.js`, video: `seed-news-videos.js`) ve kategori başına bir galeri albümü.
 Ana sayfadaki kaydırılabilir vitrin (carousel), kapak görseli olan en yeni 6 haberi gösterir.
 
@@ -137,7 +156,21 @@ Sonradan eklenen örnek içeriği var olan veri tabanına eklemek için: **`npm 
 - **Ürün fotoğrafları:** `public/img/products/<urun-slug>-1.jpg` ana görseldir, `-2`, `-3` ... ürün galerisine eklenir.
   Fotoğraflar markaların resmî sitelerinden ve yetkili satıcıların ürün sayfalarından alınmıştır
   (telif hakları ilgili markalara aittir, ders projesi amaçlı kullanılmaktadır).
-- **Fiyatlar** yaklaşık değerlerdir; güncel fiyatlar admin panelinden düzenlenebilir.
+- **Fiyatlar:** el ile eklenen 206 üründe yaklaşık fiyat aralığıdır; mağaza verisi olan 417 üründe
+  Aralık 2026 tarihli gerçek satış ve liste fiyatıdır. Tümü admin panelinden düzenlenebilir.
+
+### Mağaza verileri (doremusic)
+
+`models/data/store-products.json`: doremusic (do-re.com.tr) ürün sayfalarındaki yapılandırılmış veriden
+(ad, marka, satış/liste fiyatı, teknik özellikler, görsel, sayfa adresi) alınan 417 ürün. `models/seed-content-store.js`
+bu dosyayı ürün kayıtlarına çevirir:
+- Mağazanın tanıtım metinleri kopyalanmaz; ürün özeti ve açıklaması teknik özelliklerden üretilir.
+- Seviye (Başlangıç/Orta/Profesyonel) kategorideki fiyat sırasına göre belirlenir; 6'dan az ürünü olan
+  kategorilerde ana grubun tamamıyla karşılaştırılır.
+- Ürünün mağaza sayfası `products.storeUrl` alanında tutulur; ürün sayfasında "Mağaza sayfası" bağlantısı,
+  kartlarda üstü çizili liste fiyatı gösterilir.
+- Aynı ürünün renk/boyut tekrarları ve sitede zaten olan modeller aktarılmamıştır.
+- Yeni alt kategoriler: Ud, Kontrbas, Akustik Piyano, Darbuka, Trombon.
 - Seed sadece ilgili tablolar **boşken** çalışır. Örnek içerik istenmiyorsa `.env` içinde `SEED_DEMO_CONTENT=false` yapın.
 - Her şeyi baştan yüklemek için: MySQL Workbench'te `DROP DATABASE enstruman_rehberi;` çalıştırıp siteyi yeniden başlatın.
 
