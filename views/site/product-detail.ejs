@@ -47,7 +47,8 @@
             <div class="pd-box my-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
                     <div>
-                        <div class="pd-note">Türkiye'de yaklaşık fiyat aralığı</div>
+                        <%# Mağazadan alınan ürünlerde fiyat aralığı: mağazadaki satış fiyatı - liste fiyatı %>
+                        <div class="pd-note"><%= product.storeUrl ? "Mağaza fiyatı (satış - liste)" : "Türkiye'de yaklaşık fiyat aralığı" %></div>
                         <div class="pd-price"><%= priceRange(product.minPrice, product.maxPrice) %></div>
                     </div>
                     <div class="d-flex flex-wrap gap-2">
@@ -72,11 +73,18 @@
                 <% } %>
             </div>
 
-            <% if (product.manufacturerUrl) { %>
-                <a href="<%= product.manufacturerUrl %>" target="_blank" rel="noopener noreferrer" class="small">
-                    <i class="bi bi-box-arrow-up-right"></i> <%= product.brand.name %> resmî sitesi
-                </a>
-            <% } %>
+            <div class="d-flex flex-wrap gap-3 small">
+                <% if (product.manufacturerUrl) { %>
+                    <a href="<%= product.manufacturerUrl %>" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-box-arrow-up-right"></i> <%= product.brand.name %> resmî sitesi
+                    </a>
+                <% } %>
+                <% if (product.storeUrl) { %>
+                    <a href="<%= product.storeUrl %>" target="_blank" rel="noopener noreferrer">
+                        <i class="bi bi-shop"></i> Mağaza sayfası (doremusic)
+                    </a>
+                <% } %>
+            </div>
         </div>
     </div>
 

@@ -16,7 +16,7 @@
 <body class="d-flex flex-column min-vh-100">
 
 <% const path = locals.currentPath || ""; %>
-<nav class="navbar navbar-expand-lg navbar-dark site-nav sticky-top py-2">
+<nav class="navbar navbar-expand-xl navbar-dark site-nav sticky-top py-2">
     <div class="container">
         <a class="navbar-brand" href="/"><span class="brand-mark"><i class="bi bi-music-note-beamed"></i></span>Enstrüman Rehberi</a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Menü">
@@ -24,7 +24,7 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto ms-lg-3">
+            <ul class="navbar-nav me-auto ms-xl-3">
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle <%= path.startsWith('/kategori') ? 'active' : '' %>" href="#" role="button" data-bs-toggle="dropdown">Kategoriler</a>
                     <%# Mega menü: her ana grup bir sütun, altında alt kategoriler %>
@@ -56,12 +56,12 @@
                 </li>
             </ul>
 
-            <form class="search-wrap me-lg-3 my-2 my-lg-0" action="/urunler" method="get" role="search">
+            <form class="search-wrap me-xl-3 my-2 my-xl-0" action="/urunler" method="get" role="search">
                 <i class="bi bi-search"></i>
                 <input class="form-control form-control-sm search-input" type="search" name="q" placeholder="Model veya marka ara..." aria-label="Ara">
             </form>
 
-            <ul class="navbar-nav align-items-lg-center">
+            <ul class="navbar-nav align-items-xl-center">
                 <% if (locals.currentUser) { %>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
@@ -83,7 +83,7 @@
                     </li>
                 <% } else { %>
                     <li class="nav-item"><a class="nav-link" href="/auth/login">Giriş Yap</a></li>
-                    <li class="nav-item"><a class="btn btn-brass btn-sm ms-lg-2" href="/auth/register">Üye Ol</a></li>
+                    <li class="nav-item"><a class="btn btn-brass btn-sm ms-xl-2" href="/auth/register">Üye Ol</a></li>
                 <% } %>
             </ul>
         </div>

@@ -1,0 +1,21 @@
+<%# Giriş / kayıt sayfalarının sol tanıtım paneli. Kullanım: include("../partials/site/auth-aside", { heading, text }) %>
+<aside class="auth-aside">
+    <div class="auth-aside-inner">
+        <a href="/" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none mb-4">
+            <span class="brand-mark"><i class="bi bi-music-note-beamed"></i></span>
+            <span class="fw-semibold">Enstrüman Rehberi</span>
+        </a>
+        <h2 class="auth-aside-title"><%- heading %></h2>
+        <p class="auth-aside-text"><%= text %></p>
+        <ul class="auth-perks">
+            <li><i class="bi bi-heart"></i><span><strong>Favori listesi</strong> oluştur, beğendiğin modelleri kaydet</span></li>
+            <li><i class="bi bi-chat-square-text"></i><span>Ürünlere <strong>yorum ve puan</strong> ver</span></li>
+            <li><i class="bi bi-layout-three-columns"></i><span>3 enstrümanı yan yana <strong>karşılaştır</strong></span></li>
+            <li><i class="bi bi-shield-lock"></i><span>Şifren <strong>şifrelenerek</strong> saklanır, kimseyle paylaşılmaz</span></li>
+        </ul>
+        <div class="auth-aside-gear" aria-hidden="true">
+            <img src="/static/img/products/fender-player-ii-stratocaster-1.png" alt="">
+            <img src="/static/img/products/yamaha-yas-280-1.jpg" alt="">
+        </div>
+    </div>
+</aside>

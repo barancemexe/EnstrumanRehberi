@@ -43,9 +43,9 @@ exports.list = async (req, res, next) => {
             sirala: SORT_OPTIONS[req.query.sirala] ? req.query.sirala : "akilli"
         };
 
-        // Arama metni bir kategori adıyla birebir aynıysa ("elektro gitar", "Saksafon") o kategoriye filtrele.
-        // Böylece "elektro gitar" araması tel/aksesuar yerine elektro gitar kategorisini getirir.
-        if (filters.q && !filters.kategori) {
+        // Arama metni bir kategori adıyla birebir aynıysa ("elektro gitar", "Yaylı Çalgılar") o kategoriye geç.
+        // Başka bir kategori seçiliyken yazılsa bile kullanıcının niyeti o kategoriyi görmektir.
+        if (filters.q) {
             const matched = await Category.findOne({ where: { slug: slugField(filters.q) }, attributes: ["slug"] });
             if (matched) {
                 filters.kategori = matched.slug;
@@ -70,12 +70,10 @@ exports.list = async (req, res, next) => {
         const categoryWhere = undefined;
         const brandWhere = filters.marka.length ? { slug: { [Op.in]: filters.marka } } : undefined;
 
+        // Kategori, üst grubu ve marka JOIN'leri (aramada grup adı da aranır: helpers/search.js)
         const countProducts = () => Product.count({
             where,
-            include: [
-                { model: Category, where: categoryWhere, attributes: [] },
-                { model: Brand, where: brandWhere, attributes: [] }
-            ]
+            include: search.searchIncludes({ brandWhere })
         });
 
         // ---------------------------------------------------------------- Arama
@@ -100,13 +98,11 @@ exports.list = async (req, res, next) => {
 
         const products = await Product.findAll({
             where,
-            include: [
-                { model: Category, where: categoryWhere, attributes: ["name", "slug"] },
-                { model: Brand, where: brandWhere, attributes: ["name", "slug"] }
-            ],
+            include: search.searchIncludes({ categoryAttributes: ["name", "slug"], brandAttributes: ["name", "slug"], brandWhere }),
             order,
             limit: PER_PAGE,
-            offset: pagination.offset
+            offset: pagination.offset,
+            subQuery: false
         });
 
         // Filtre panelindeki seçenekler:
@@ -283,6 +279,32 @@ exports.favorites = async (req, res, next) => {
             }
         });
         res.render("site/favorites", { title: "Favorilerim", products: user ? user.favoriteProducts : [] });
+    } catch (err) {
+        next(err);
+    }
+};
+
+// GET /api/arama-onerileri?q=gi   (arama kutusu her harfte bunu çağırır, JSON döner)
+// public/js/search-suggest.js bu cevabı arama kutusunun altında açılan listede gösterir.
+exports.suggest = async (req, res, next) => {
+    try {
+        const q = String(req.query.q || "").trim().slice(0, 60);
+        if (!q) return res.json({ q, products: [], categories: [], brands: [] });
+
+        const { products, categories, brands } = await search.suggest(q);
+        res.json({
+            q,
+            categories: categories.map(c => ({ name: c.name, slug: c.slug, group: c.parent ? c.parent.name : null })),
+            brands: brands.map(b => ({ name: b.name, slug: b.slug })),
+            products: products.map(p => ({
+                name: p.name,
+                slug: p.slug,
+                brand: p.brand.name,
+                category: p.category.name,
+                image: p.mainImage,
+                price: res.locals.priceRange(p.minPrice, p.maxPrice)
+            }))
+        });
     } catch (err) {
         next(err);
     }

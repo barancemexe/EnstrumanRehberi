@@ -8,6 +8,15 @@
         <div class="pc-brand"><%= product.brand ? product.brand.name : '' %><% if (product.category) { %> · <%= product.category.name %><% } %></div>
         <h3><a href="/urun/<%= product.slug %>" class="stretched-link"><%= product.name %></a></h3>
         <span class="level-chip level-<%= slugLevel(product.level) %> mb-3"><%= product.level %></span>
-        <div class="pc-price"><small>Yaklaşık fiyat</small><%= priceRange(product.minPrice, product.maxPrice) %></div>
+        <% if (product.storeUrl && product.minPrice) { %>
+            <%# Mağaza ürünü: satış fiyatı + üstü çizili liste fiyatı (gerçek mağazalardaki gibi) %>
+            <div class="pc-price">
+                <small>Mağaza fiyatı</small>
+                <%= formatPrice(product.minPrice) %>
+                <% if (product.maxPrice > product.minPrice) { %><del class="pc-old"><%= formatPrice(product.maxPrice) %></del><% } %>
+            </div>
+        <% } else { %>
+            <div class="pc-price"><small>Yaklaşık fiyat</small><%= priceRange(product.minPrice, product.maxPrice) %></div>
+        <% } %>
     </div>
 </article>

@@ -28,6 +28,7 @@ function readForm(body) {
         pros: String(body.pros || "").trim(),
         cons: String(body.cons || "").trim(),
         manufacturerUrl: String(body.manufacturerUrl || "").trim(),
+        storeUrl: String(body.storeUrl || "").trim() || null,
         isActive: body.isActive === "on",
         isFeatured: body.isFeatured === "on",
         categoryId: toInt(body.categoryId),
@@ -58,6 +59,7 @@ function validate(data, specs = []) {
     if ((data.minPrice || 0) > MAX_PRICE || (data.maxPrice || 0) > MAX_PRICE) errors.push("Fiyat en fazla 100.000.000 TL olabilir.");
     if (data.minPrice && data.maxPrice && data.minPrice > data.maxPrice) errors.push("En düşük fiyat en yüksek fiyattan büyük olamaz.");
     v.url(errors, data.manufacturerUrl, "Üretici linki", { max: 500 });
+    v.url(errors, data.storeUrl, "Mağaza linki", { max: 500 });
     specs.forEach((s, i) => {
         v.text(errors, s.name, `${i + 1}. özellik adı`, { max: 100 });
         v.text(errors, s.value, `${i + 1}. özellik değeri`, { max: 255 });

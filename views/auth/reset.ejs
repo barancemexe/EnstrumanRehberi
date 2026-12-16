@@ -1,0 +1,40 @@
+<%- include("../partials/site/header") %>
+
+<div class="container py-4 py-lg-5">
+    <div class="auth-shell">
+        <%- include("../partials/site/auth-aside", { heading: "Yeni bir <em>başlangıç.</em>", text: "Hesabın için yeni ve güçlü bir şifre belirle." }) %>
+
+        <section class="auth-main">
+            <div class="auth-form-wrap">
+                <% if (!valid) { %>
+                    <div class="auth-success">
+                        <span class="auth-success-icon is-danger"><i class="bi bi-link-45deg"></i></span>
+                        <h1 class="h3 mb-2">Bağlantı geçersiz</h1>
+                        <p class="text-muted">Bu şifre sıfırlama bağlantısının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı isteyebilirsin.</p>
+                        <a href="/auth/sifremi-unuttum" class="btn btn-brass w-100 py-2">Yeni bağlantı iste</a>
+                    </div>
+                <% } else { %>
+                    <h1 class="h3 mb-1">Yeni şifre belirle</h1>
+                    <p class="text-muted mb-4">Şifren en az 6 karakter olmalı. Harf ve rakam birlikte kullanmanı öneririz.</p>
+
+                    <%- include("../partials/form-errors") %>
+
+                    <form action="/auth/sifre-sifirla/<%= token %>" method="post" novalidate data-auth-form>
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="mb-3">
+                            <%- include("../partials/site/password-field", { id: "password", name: "password", label: "Yeni şifre", autocomplete: "new-password", extra: 'data-strength-input autofocus' }) %>
+                            <div class="strength" data-strength-meter aria-hidden="true"><span></span><span></span><span></span><span></span><em></em></div>
+                        </div>
+                        <div class="mb-4">
+                            <%- include("../partials/site/password-field", { id: "passwordAgain", name: "passwordAgain", label: "Yeni şifre tekrarı", autocomplete: "new-password", extra: 'data-match="password"' }) %>
+                            <div class="match-hint" data-match-hint aria-live="polite"></div>
+                        </div>
+                        <button type="submit" class="btn btn-brass w-100 py-2 fw-semibold">Şifremi değiştir</button>
+                    </form>
+                <% } %>
+            </div>
+        </section>
+    </div>
+</div>
+
+<%- include("../partials/site/footer") %>

@@ -1,31 +1,45 @@
 <%- include("../partials/site/header") %>
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-md-7 col-lg-5 col-xl-4">
-            <div class="auth-card">
-                <div class="text-center mb-4">
-                    <span class="brand-mark mb-3" style="width:48px;height:48px;font-size:1.4rem"><i class="bi bi-music-note-beamed"></i></span>
-                    <h1 class="h3 mb-1">Tekrar hoş geldin</h1>
-                    <p class="text-muted small mb-0">Favorilerine ve yorumlarına ulaşmak için giriş yap.</p>
-                </div>
-                <form action="/auth/login" method="post">
+<div class="container py-4 py-lg-5">
+    <div class="auth-shell">
+        <%- include("../partials/site/auth-aside", { heading: "Tekrar <em>hoş geldin.</em>", text: "Favorilerine, yorumlarına ve karşılaştırma listene kaldığın yerden devam et." }) %>
+
+        <section class="auth-main">
+            <div class="auth-form-wrap">
+                <h1 class="h3 mb-1">Giriş yap</h1>
+                <p class="text-muted mb-4">Hesabın yok mu? <a href="/auth/register" class="fw-semibold">Hemen üye ol</a></p>
+
+                <form action="/auth/login" method="post" novalidate data-auth-form>
                     <%# CSRF token: her POST formunda bulunmak zorunda %>
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <input type="hidden" name="url" value="<%= url %>">
+
                     <div class="mb-3">
-                        <label for="email" class="form-label small fw-semibold">E-posta</label>
-                        <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required maxlength="150" autofocus autocomplete="email">
+                        <label for="email" class="form-label small fw-semibold">E-posta adresi</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required maxlength="150" autofocus autocomplete="email" placeholder="ornek@mail.com">
+                        </div>
                     </div>
-                    <div class="mb-4">
-                        <label for="password" class="form-label small fw-semibold">Şifre</label>
-                        <input type="password" class="form-control" id="password" name="password" required maxlength="72" autocomplete="current-password">
+
+                    <div class="mb-3">
+                        <%- include("../partials/site/password-field", { id: "password", name: "password", label: "Şifre", autocomplete: "current-password", extra: '' }) %>
                     </div>
-                    <button type="submit" class="btn btn-ink w-100 py-2">Giriş yap</button>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label small" for="remember">Beni hatırla</label>
+                        </div>
+                        <a href="/auth/sifremi-unuttum" class="small fw-semibold">Şifremi unuttum</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-ink w-100 py-2 fw-semibold">Giriş yap</button>
                 </form>
-                <p class="text-center small mt-4 mb-0">Hesabın yok mu? <a href="/auth/register">Üye ol</a></p>
+
+                <p class="auth-note"><i class="bi bi-shield-check"></i> Form CSRF korumalıdır; şifreniz bcrypt ile şifrelenmiş olarak saklanır.</p>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 

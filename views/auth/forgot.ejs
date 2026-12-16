@@ -1,0 +1,47 @@
+<%- include("../partials/site/header") %>
+
+<div class="container py-4 py-lg-5">
+    <div class="auth-shell">
+        <%- include("../partials/site/auth-aside", { heading: "Şifreni mi <em>unuttun?</em>", text: "Endişelenme. E-posta adresini yaz, sana yeni şifre belirleyebileceğin bir bağlantı gönderelim." }) %>
+
+        <section class="auth-main">
+            <div class="auth-form-wrap">
+                <% if (sent) { %>
+                    <div class="auth-success">
+                        <span class="auth-success-icon"><i class="bi bi-envelope-check"></i></span>
+                        <h1 class="h3 mb-2">E-postanı kontrol et</h1>
+                        <p class="text-muted">Bu adres sistemimizde kayıtlıysa, şifre sıfırlama bağlantısını gönderdik. Bağlantı <strong>60 dakika</strong> geçerlidir ve tek kullanımlıktır.</p>
+                        <% if (process.env.NODE_ENV !== "production") { %>
+                            <div class="alert alert-warning small mt-3 mb-4">
+                                <i class="bi bi-info-circle me-1"></i> Bu proje yerelde çalıştığı için e-postalar gerçek bir posta kutusuna değil, sitenin
+                                <a href="/posta-kutusu" class="fw-semibold">yerel posta kutusuna</a> düşer.
+                            </div>
+                        <% } %>
+                        <a href="/auth/login" class="btn btn-ink w-100 py-2">Giriş sayfasına dön</a>
+                        <p class="small text-muted mt-3 mb-0">E-posta gelmedi mi? <a href="/auth/sifremi-unuttum">Tekrar gönder</a></p>
+                    </div>
+                <% } else { %>
+                    <a href="/auth/login" class="small text-muted d-inline-flex align-items-center gap-1 mb-3"><i class="bi bi-arrow-left"></i> Girişe dön</a>
+                    <h1 class="h3 mb-1">Şifremi unuttum</h1>
+                    <p class="text-muted mb-4">Üye olurken kullandığın e-posta adresini gir.</p>
+
+                    <%- include("../partials/form-errors") %>
+
+                    <form action="/auth/sifremi-unuttum" method="post" novalidate data-auth-form>
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="mb-4">
+                            <label for="email" class="form-label small fw-semibold">E-posta adresi</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" value="<%= email %>" required maxlength="150" autofocus autocomplete="email" placeholder="ornek@mail.com">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-brass w-100 py-2 fw-semibold">Sıfırlama bağlantısı gönder</button>
+                    </form>
+                <% } %>
+            </div>
+        </section>
+    </div>
+</div>
+
+<%- include("../partials/site/footer") %>

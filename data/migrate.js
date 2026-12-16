@@ -26,6 +26,13 @@ async function migrate() {
     // v3: Haberlere video ve kaynakça
     await addColumnIfMissing("news", "videoUrl", { type: DataTypes.STRING(255), allowNull: true });
     await addColumnIfMissing("news", "sources", { type: DataTypes.TEXT, allowNull: true });
+
+    // v4: Şifremi unuttum (sıfırlama bağlantısı)
+    await addColumnIfMissing("users", "resetTokenHash", { type: DataTypes.STRING(64), allowNull: true });
+    await addColumnIfMissing("users", "resetTokenExpires", { type: DataTypes.DATE, allowNull: true });
+
+    // v5: Mağaza verileri (doremusic) - ürünün satıldığı mağaza sayfası
+    await addColumnIfMissing("products", "storeUrl", { type: DataTypes.STRING(500), allowNull: true });
 }
 
 module.exports = migrate;

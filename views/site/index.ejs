@@ -77,6 +77,16 @@
     </button>
 </section>
 
+<%# ---------------- Güven şeridi: sitenin sundukları ---------------- %>
+<section class="container">
+    <div class="trust-strip">
+        <div><i class="bi bi-collection"></i><span><strong><%= siteCounts.products %>+ enstrüman</strong><small><%= siteCounts.brands %> marka, <%= siteCounts.categories %> kategori</small></span></div>
+        <div><i class="bi bi-tags"></i><span><strong>Güncel mağaza fiyatları</strong><small>Türkiye satış ve liste fiyatları</small></span></div>
+        <div><i class="bi bi-sliders"></i><span><strong>Detaylı teknik özellik</strong><small>Gövde, manyetik, tuş, güç ...</small></span></div>
+        <div><i class="bi bi-layout-split"></i><span><strong>Yan yana karşılaştırma</strong><small>3 modele kadar</small></span></div>
+    </div>
+</section>
+
 <%# ---------------- Kategoriler ---------------- %>
 <section class="section">
     <div class="container">
@@ -112,6 +122,26 @@
     </div>
 </section>
 
+<%# ---------------- Popüler markalar (en çok ürünü olan markalar) ---------------- %>
+<% if (topBrands.length) { %>
+<section class="section pt-0">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <div>
+                <span class="kicker">Markalar</span>
+                <h2 class="section-title">Popüler markalar</h2>
+            </div>
+            <a href="/markalar" class="btn btn-outline-ink">Tüm markalar (A-Z) <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="brand-cloud">
+            <% topBrands.forEach(b => { %>
+                <a href="/marka/<%= b.slug %>" class="brand-pill"><span><%= b.name %></span><small><%= b.get("productCount") %></small></a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
+
 <%# ---------------- Öne çıkan ürünler ---------------- %>
 <section class="section pt-0">
     <div class="container">
@@ -133,6 +163,26 @@
         <% } %>
     </div>
 </section>
+
+<%# ---------------- Yeni eklenenler (yatay kaydırılabilir şerit) ---------------- %>
+<% if (latestProducts.length) { %>
+<section class="section pt-0">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <span class="kicker">Katalog</span>
+                <h2 class="section-title">Yeni eklenenler</h2>
+            </div>
+            <a href="/urunler?sirala=yeni" class="btn btn-outline-ink">Tümünü gör <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="product-rail" tabindex="0" aria-label="Yeni eklenen ürünler, yatay kaydırılabilir">
+            <% latestProducts.forEach(p => { %>
+                <div class="product-rail-item"><%- include("../partials/site/product-card", { product: p }) %></div>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
 
 <%# ---------------- Karşılaştırma tanıtımı ---------------- %>
 <section class="container">

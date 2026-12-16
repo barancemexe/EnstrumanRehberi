@@ -2,7 +2,7 @@
 const { getTree } = require("../helpers/categoryTree");
 
 module.exports = async (req, res, next) => {
-    if (req.method !== "GET") return next();
+    if (req.method !== "GET" || req.path.startsWith("/api/")) return next();   // JSON isteklerinde menü gerekmez
     try {
         res.locals.navTree = await getTree();
         // Düz liste (alt kategoriler): footer ve eski kullanımlar için

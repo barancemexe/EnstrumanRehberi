@@ -1,42 +1,92 @@
 <%- include("../partials/site/header") %>
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-md-9 col-lg-6 col-xl-5">
-            <div class="auth-card">
-                <div class="text-center mb-4">
-                    <span class="brand-mark mb-3" style="width:48px;height:48px;font-size:1.4rem"><i class="bi bi-person-plus"></i></span>
-                    <h1 class="h3 mb-1">Üye ol</h1>
-                    <p class="text-muted small mb-0">Favori listeni oluştur, enstrümanlara yorum ve puan ver.</p>
-                </div>
+<div class="container py-4 py-lg-5">
+    <div class="auth-shell">
+        <%- include("../partials/site/auth-aside", { heading: "Müziğe bir adım <em>daha yaklaş.</em>", text: "Ücretsiz üyelikle yüzlerce enstrümanı kaydet, yorumla ve karşılaştır." }) %>
+
+        <section class="auth-main">
+            <div class="auth-form-wrap">
+                <h1 class="h3 mb-1">Hesap oluştur</h1>
+                <p class="text-muted mb-4">Zaten üye misin? <a href="/auth/login" class="fw-semibold">Giriş yap</a></p>
+
                 <%- include("../partials/form-errors") %>
-                <form action="/auth/register" method="post">
+
+                <form action="/auth/register" method="post" novalidate data-auth-form>
                     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <label for="name" class="form-label small fw-semibold">Ad</label>
-                            <input type="text" class="form-control" id="name" name="name" value="<%= old.name || '' %>" required maxlength="100" autocomplete="given-name">
+                            <input type="text" class="form-control" id="name" name="name" value="<%= old.name || '' %>" required minlength="2" maxlength="100" autocomplete="given-name" placeholder="Adınız">
                         </div>
                         <div class="col-sm-6">
                             <label for="surname" class="form-label small fw-semibold">Soyad</label>
-                            <input type="text" class="form-control" id="surname" name="surname" value="<%= old.surname || '' %>" required maxlength="100" autocomplete="family-name">
+                            <input type="text" class="form-control" id="surname" name="surname" value="<%= old.surname || '' %>" required minlength="2" maxlength="100" autocomplete="family-name" placeholder="Soyadınız">
                         </div>
                         <div class="col-12">
-                            <label for="email" class="form-label small fw-semibold">E-posta</label>
-                            <input type="email" class="form-control" id="email" name="email" value="<%= old.email || '' %>" required maxlength="150" autocomplete="email">
+                            <label for="email" class="form-label small fw-semibold">E-posta adresi</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="email" name="email" value="<%= old.email || '' %>" required maxlength="150" autocomplete="email" placeholder="ornek@mail.com">
+                            </div>
+                            <div class="form-text">Hoş geldin e-postası ve şifre sıfırlama bağlantıları bu adrese gönderilir.</div>
                         </div>
-                        <div class="col-sm-6">
-                            <label for="password" class="form-label small fw-semibold">Şifre</label>
-                            <input type="password" class="form-control" id="password" name="password" required minlength="6" maxlength="72" autocomplete="new-password">
+                        <div class="col-12">
+                            <%- include("../partials/site/password-field", { id: "password", name: "password", label: "Şifre", autocomplete: "new-password", extra: 'data-strength-input aria-describedby="passwordHelp"' }) %>
+                            <%# Şifre gücü göstergesi ve kurallar listesi (public/js/auth.js yazarken günceller) %>
+                            <div class="strength" data-strength-meter aria-hidden="true"><span></span><span></span><span></span><span></span><em></em></div>
+                            <ul class="password-rules" id="passwordHelp" data-password-rules>
+                                <li data-rule="length">En az 6 karakter</li>
+                                <li data-rule="letter">Harf içeriyor</li>
+                                <li data-rule="digit">Rakam içeriyor</li>
+                                <li data-rule="strong">10+ karakter, büyük harf veya sembol (önerilir)</li>
+                            </ul>
                         </div>
-                        <div class="col-sm-6">
-                            <label for="passwordAgain" class="form-label small fw-semibold">Şifre (tekrar)</label>
-                            <input type="password" class="form-control" id="passwordAgain" name="passwordAgain" required minlength="6" maxlength="72" autocomplete="new-password">
+                        <div class="col-12">
+                            <%- include("../partials/site/password-field", { id: "passwordAgain", name: "passwordAgain", label: "Şifre tekrarı", autocomplete: "new-password", extra: 'data-match="password"' }) %>
+                            <div class="match-hint" data-match-hint aria-live="polite"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" name="terms" required <%= old.terms ? 'checked' : '' %>>
+                                <label class="form-check-label small" for="terms">
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Kullanım koşullarını</a> ve
+                                    <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.
+                                </label>
+                            </div>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-brass w-100 py-2 mt-4">Hesap oluştur</button>
+                    <button type="submit" class="btn btn-brass w-100 py-2 mt-4 fw-semibold">Hesabımı oluştur</button>
                 </form>
-                <p class="text-center small mt-4 mb-0">Zaten üye misin? <a href="/auth/login">Giriş yap</a></p>
+
+                <p class="auth-note"><i class="bi bi-shield-check"></i> Bilgilerin veri tabanına kaydedilir; şifren bcrypt ile şifrelenir, düz metin olarak hiçbir yerde tutulmaz.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<%# Kullanım koşulları / aydınlatma metni (Bootstrap modal) %>
+<div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="termsModalLabel">Kullanım Koşulları ve Aydınlatma Metni</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body small">
+                <h3 class="h6">1. Hizmet</h3>
+                <p>Enstrüman Rehberi, müzik aletleri hakkında bilgi veren bir katalog ve rehber sitesidir; satış yapmaz. Fiyatlar bilgi amaçlıdır.</p>
+                <h3 class="h6">2. Toplanan bilgiler</h3>
+                <p>Üyelikte adınız, soyadınız ve e-posta adresiniz alınır. Şifreniz geri çevrilemez biçimde (bcrypt) şifrelenerek saklanır. Ziyaret istatistikleri için oturum kimliği, IP adresi ve tarayıcı bilgisi kaydedilir.</p>
+                <h3 class="h6">3. Kullanım amacı</h3>
+                <p>Bilgiler yalnızca hesabınızı yönetmek, favori ve yorumlarınızı göstermek ve şifre sıfırlama e-postası göndermek için kullanılır; üçüncü kişilerle paylaşılmaz.</p>
+                <h3 class="h6">4. Yorumlar</h3>
+                <p>Yorumlar yönetici onayından sonra yayınlanır. Hakaret, reklam veya yanıltıcı içerik barındıran yorumlar yayınlanmaz.</p>
+                <h3 class="h6">5. Haklarınız</h3>
+                <p>Hesabınızın silinmesini veya bilgilerinizin düzeltilmesini site yöneticisinden talep edebilirsiniz.</p>
+                <p class="text-muted mb-0">Bu metin bir ders projesi için hazırlanmış örnek metindir.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-brass" data-bs-dismiss="modal" data-accept-terms>Okudum, kabul ediyorum</button>
             </div>
         </div>
     </div>

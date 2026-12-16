@@ -8,6 +8,9 @@
     "dev": "nodemon index.js",
     "seed": "node scripts/seed.js"
   },
+  "nodemonConfig": {
+    "ignore": ["storage/*", "public/*", "models/data/*"]
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

@@ -45,15 +45,32 @@ exports.index = async (req, res, next) => {
             limit: 8
         });
 
-        // Vitrin (carousel) slaytları: kapak görseli olan en son haber ve duyurular
-        const heroNews = await News.findAll({
-            where: { isActive: true, image: { [require("sequelize").Op.ne]: null } },
-            order: [["createdAt", "DESC"]],
-            limit: 6
-        });
+        const [heroNews, latestProducts, topBrands] = await Promise.all([
+            // Vitrin (carousel) slaytları: kapak görseli olan en son haber ve duyurular
+            News.findAll({
+                where: { isActive: true, image: { [require("sequelize").Op.ne]: null } },
+                order: [["createdAt", "DESC"]],
+                limit: 6
+            }),
+            // Yeni eklenenler şeridi
+            Product.findAll({
+                where: { isActive: true },
+                include: productInclude,
+                order: [["createdAt", "DESC"], ["id", "DESC"]],
+                limit: 12
+            }),
+            // Popüler markalar: en çok ürünü olan 16 marka (alt sorgu ile ürün sayısı)
+            Brand.findAll({
+                attributes: ["name", "slug", [db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.brandId = brand.id AND p.isActive = true)"), "productCount"]],
+                order: [[db.literal("productCount"), "DESC"], ["name", "ASC"]],
+                limit: 16
+            })
+        ]);
 
         res.render("site/index", {
             heroNews,
+            latestProducts,
+            topBrands,
             title: "Ana Sayfa",
             products,
             categories,

@@ -54,8 +54,19 @@ const FIELDS = {
     name: "`product`.`name`",
     brand: "`brand`.`name`",
     category: "`category`.`name`",
+    group: "`category->parent`.`name`",   // üst grup: "Yaylı Çalgılar", "Aksesuar ve Parçalar"
     summary: "`product`.`summary`"
 };
+
+// Aramada kullanılan JOIN'ler: ürünün kategorisi, kategorinin üst grubu ve markası.
+// (Kategori grup adı ayrı bir JOIN ile gelir: products -> categories -> categories(parent))
+function searchIncludes({ categoryAttributes = [], brandAttributes = [], brandWhere } = {}) {
+    const { Category, Brand } = require("../models/associations");
+    return [
+        { model: Category, attributes: categoryAttributes, include: [{ model: Category, as: "parent", attributes: [] }] },
+        { model: Brand, where: brandWhere, attributes: brandAttributes }
+    ];
+}
 const folded = (column) => `REPLACE(LOWER(${column}), 'ı', 'i') COLLATE utf8mb4_0900_ai_ci`;
 
 // Alanda kelime BAŞI eşleşmesi: "tel" -> "Gitar Teli" evet, "Castelli" hayır
@@ -86,8 +97,8 @@ function buildStages(q) {
     }));
 
     const stages = [
-        inFields(["name", "brand", "category"]),
-        inFields(["name", "brand", "category", "summary"])
+        inFields(["name", "brand", "category", "group"]),
+        inFields(["name", "brand", "category", "group", "summary"])
     ];
 
     const compact = fold(q).replace(/[^a-z0-9]/g, "");
@@ -106,4 +117,42 @@ function relevanceOrder(q) {
     return [[db.literal(`CASE WHEN ${folded(FIELDS.name)} LIKE ${p} THEN 0 WHEN ${folded(FIELDS.brand)} LIKE ${p} THEN 1 ELSE 2 END`), "ASC"]];
 }
 
-module.exports = { fold, stem, buildStages, relevanceOrder };
+// Canlı arama önerileri (arama kutusuna her harf yazıldığında çağrılır: GET /api/arama-onerileri?q=)
+// Kullanıcı ürünün tam adını bilmek zorunda kalmasın diye ilk harften itibaren eşleşen
+// kategorileri, markaları ve ürünleri döndürür. Büyük/küçük harf ve Türkçe karakter fark etmez.
+async function suggest(q, { productLimit = 6, categoryLimit = 4, brandLimit = 3 } = {}) {
+    const { Product, Category, Brand } = require("../models/associations");
+    const words = parseWords(q);
+    if (!words.length) return { products: [], categories: [], brands: [] };
+
+    // Kategori ve markada: her kelime adın bir kelimesinin başıyla eşleşmeli ("yay" -> "Yaylı Çalgılar")
+    const allWordsIn = (field) => words.map(alts => ({ [Op.or]: alts.map(w => wordStart(field, w)) }));
+
+    const [categories, brands] = await Promise.all([
+        Category.findAll({
+            where: { [Op.and]: allWordsIn("category") },
+            include: [{ model: Category, as: "parent", attributes: ["name"] }],
+            attributes: ["name", "slug", "parentId"],
+            order: [["parentId", "ASC"], ["name", "ASC"]],   // önce ana gruplar
+            limit: categoryLimit
+        }),
+        Brand.findAll({ where: { [Op.and]: allWordsIn("brand") }, attributes: ["name", "slug"], order: [["name", "ASC"]], limit: brandLimit })
+    ]);
+
+    // Ürünler: liste sayfasındaki aşamaların aynısı, sonuç bulunan ilk aşama
+    let products = [];
+    for (const stage of buildStages(q)) {
+        products = await Product.findAll({
+            where: { isActive: true, [Op.and]: stage },
+            include: searchIncludes({ categoryAttributes: ["name"], brandAttributes: ["name"] }),
+            attributes: ["name", "slug", "mainImage", "minPrice", "maxPrice"],
+            order: [...relevanceOrder(q), ["isFeatured", "DESC"], ["viewCount", "DESC"]],
+            limit: productLimit,
+            subQuery: false
+        });
+        if (products.length) break;
+    }
+    return { products, categories, brands };
+}
+
+module.exports = { fold, stem, buildStages, relevanceOrder, searchIncludes, suggest };

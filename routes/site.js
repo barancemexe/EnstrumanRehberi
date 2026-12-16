@@ -11,12 +11,14 @@ const compareController = require("../controller/site/compare");
 const newsController = require("../controller/site/news");
 const galleryController = require("../controller/site/gallery");
 const sitemapController = require("../controller/site/sitemap");
+const mailboxController = require("../controller/site/mailbox");
 
 // Ana sayfa
 router.get("/", homeController.index);
 
 // Ürünler
 router.get("/urunler", productController.list);
+router.get("/api/arama-onerileri", productController.suggest);   // canlı arama önerileri (JSON)
 router.get("/urun/:slug", productController.detail);
 router.post("/urun/:slug/yorum", isAuth, productController.post_comment);
 
@@ -49,5 +51,9 @@ router.get("/galeri/:slug", galleryController.album);
 router.get("/sitemap.xml", sitemapController.xml);
 router.get("/site-haritasi", sitemapController.html);
 router.get("/robots.txt", sitemapController.robots);
+
+// Yerel posta kutusu (sadece geliştirme ortamında): hoş geldin ve şifre sıfırlama e-postaları
+router.get("/posta-kutusu", mailboxController.list);
+router.get("/posta-kutusu/:id", mailboxController.detail);
 
 module.exports = router;

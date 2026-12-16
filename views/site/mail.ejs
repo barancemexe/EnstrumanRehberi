@@ -1,0 +1,21 @@
+<%- include("../partials/site/header") %>
+
+<div class="container py-4" style="max-width:860px">
+    <a href="/posta-kutusu" class="small text-muted d-inline-flex align-items-center gap-1 mb-3"><i class="bi bi-arrow-left"></i> Posta kutusu</a>
+    <div class="mail-head">
+        <h1 class="h4 mb-2"><%= mail.subject %></h1>
+        <div class="small text-muted">
+            <div><strong>Kimden:</strong> <%= mail.from %></div>
+            <div><strong>Kime:</strong> <%= mail.to %></div>
+            <div><strong>Tarih:</strong> <%= formatDateTime(mail.date) %></div>
+        </div>
+    </div>
+    <%#
+        E-postanın HTML'i kum havuzlu (sandbox) bir iframe içinde gösterilir: allow-scripts olmadığı için içindeki betikler çalışmaz,
+        sitenin çerezlerine erişemez. <base target="_top"> ile bağlantılar ana pencerede açılır.
+    %>
+    <iframe class="mail-frame" title="E-posta içeriği" sandbox="allow-same-origin allow-top-navigation-by-user-activation"
+            srcdoc="<%= mail.html.replace('<head>', '<head><base target=\'_top\'>') %>"></iframe>
+</div>
+
+<%- include("../partials/site/footer") %>

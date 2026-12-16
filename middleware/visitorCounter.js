@@ -18,8 +18,8 @@ function today() {
 }
 
 module.exports = async (req, res, next) => {
-    // Sadece sayfa görüntülemeleri sayılır (POST istekleri ve dosya istekleri sayılmaz)
-    if (req.method !== "GET" || req.path.includes(".")) return next();
+    // Sadece sayfa görüntülemeleri sayılır (POST istekleri, dosya istekleri ve /api JSON istekleri sayılmaz)
+    if (req.method !== "GET" || req.path.includes(".") || req.path.startsWith("/api/")) return next();
 
     try {
         const visitDate = today();

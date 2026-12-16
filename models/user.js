@@ -26,6 +26,14 @@ const User = db.define("user", {   // tablo adı: users
     },
     lastLogin: {
         type: DataTypes.DATE
+    },
+    // Şifremi unuttum: e-postayla gönderilen bağlantıdaki anahtarın SHA-256 özeti ve son geçerlilik zamanı.
+    // Anahtarın kendisi saklanmaz; veri tabanı ele geçse bile bağlantı üretilemez.
+    resetTokenHash: {
+        type: DataTypes.STRING(64)
+    },
+    resetTokenExpires: {
+        type: DataTypes.DATE
     }
     // roleId alanı models/associations.js içindeki ilişkiyle otomatik eklenir
 }, {

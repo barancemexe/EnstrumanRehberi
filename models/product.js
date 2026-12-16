@@ -41,6 +41,9 @@ const Product = db.define("product", {   // tablo adı: products
     manufacturerUrl: {   // üreticinin ürün sayfası
         type: DataTypes.STRING(500)
     },
+    storeUrl: {   // ürünün Türkiye'de satıldığı mağaza sayfası (fiyatın alındığı yer)
+        type: DataTypes.STRING(500)
+    },
     isActive: {
         type: DataTypes.BOOLEAN,
         defaultValue: true
