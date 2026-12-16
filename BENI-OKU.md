@@ -164,6 +164,8 @@ Sonradan eklenen örnek içeriği var olan veri tabanına eklemek için: **`npm 
 `models/data/store-products.json`: doremusic (do-re.com.tr) ürün sayfalarındaki yapılandırılmış veriden
 (ad, marka, satış/liste fiyatı, teknik özellikler, görsel, sayfa adresi) alınan 417 ürün. `models/seed-content-store.js`
 bu dosyayı ürün kayıtlarına çevirir:
+- Her mağaza ürününde ortalama 14 teknik özellik vardır. Mağaza sayfasında özelliği eksik olan ürünler (yaklaşık 100)
+  üretici ve diğer satıcı sayfalarından elle tamamlandı; bulunamayan bilgi tahminle doldurulmadı.
 - Mağazanın tanıtım metinleri kopyalanmaz; ürün özeti ve açıklaması teknik özelliklerden üretilir.
 - Seviye (Başlangıç/Orta/Profesyonel) kategorideki fiyat sırasına göre belirlenir; 6'dan az ürünü olan
   kategorilerde ana grubun tamamıyla karşılaştırılır.

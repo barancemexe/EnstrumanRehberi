@@ -94,6 +94,9 @@ function levels(rows, categoryNames) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+// Özet cümlesinde ürün adını tekrar eden özellikler kullanılmaz
+const SUMMARY_SKIP = /^(model|model no|seri|ürün kodu|ürün tipi|enstrüman türü|renk)$/i;
+
 // categoryNames: { slug: { name, group } } - dummy-data.js tarafından veri tabanından verilir
 function buildProducts(categoryNames, brandNameFor) {
     const rows = loadRows();
@@ -104,17 +107,13 @@ function buildProducts(categoryNames, brandNameFor) {
         const name = r.name;
         const cat = categoryNames[r.category] || { name: r.category, group: "" };
         const level = levelOf(r);
-        const keySpecs = r.specs.slice(0, 3).map(([k, val]) => `${k.toLocaleLowerCase("tr")}: ${val}`).join(", ");
+        const keySpecs = r.specs.filter(([k, val]) => val.length <= 60 && !SUMMARY_SKIP.test(k)).slice(0, 3).map(([k, val]) => `${k.toLocaleLowerCase("tr")}: ${val}`).join(", ");
         const summary = `${brand} ${name}, ${cat.name.toLocaleLowerCase("tr")} kategorisinde ${level.toLocaleLowerCase("tr")} seviyeye uygun bir model.` +
             (keySpecs ? ` Öne çıkanlar: ${keySpecs}.` : "");
-        const specList = r.specs.length
-            ? `<h3>Teknik özellikler</h3><ul>${r.specs.map(([k, val]) => `<li><strong>${esc(k)}:</strong> ${esc(val)}</li>`).join("")}</ul>`
-            : "";
         const description =
             `<p>${esc(brand)} ${esc(name)}, ${esc(cat.group)} grubundaki <strong>${esc(cat.name)}</strong> kategorisinde yer alır` +
             `${finish ? ` ve <strong>${esc(finish)}</strong> renk/kaplama seçeneğiyle sunulur` : ""}. Türkiye'deki satış fiyatına göre ${level.toLocaleLowerCase("tr")} seviyedeki müzisyenler için uygundur.</p>` +
-            specList +
-            `<p class="text-muted small">Fiyat ve teknik özellikler ${FETCHED_AT} tarihinde doremusic mağazasının ürün sayfasından alınmıştır; güncel fiyat için mağaza sayfasına bakınız.</p>`;
+            `<p class="text-muted small">Fiyat ve teknik özellikler ${FETCHED_AT} tarihinde doremusic mağazasının ürün sayfasından alınmış, eksik özellikler üretici ve diğer satıcı sayfalarından tamamlanmıştır; güncel fiyat için mağaza sayfasına bakınız.</p>`;
         return {
             category: r.category,
             brand,
@@ -122,7 +121,8 @@ function buildProducts(categoryNames, brandNameFor) {
             level,
             minPrice: Math.round(r.price),
             maxPrice: Math.round(r.listPrice || r.price),
-            finish: finish || null,            // renk bilgisi yoksa "Renk" özelliği eklenmez
+            // "Renk" zaten özelliklerde varsa ikinci kez eklenmez; renk bilgisi hiç yoksa da eklenmez
+            finish: r.specs.some(([k]) => k.toLocaleLowerCase("tr") === "renk") ? null : (finish || null),
             summary: summary.slice(0, 500),
             description,
             pros: "",
