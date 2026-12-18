@@ -839,7 +839,16 @@ a {
 .mega-menu {
     min-width: min(860px, 92vw);
     padding: 1.2rem;
+    /* Kategori sayısı arttıkça menü ekrandan taşmasın: ekran yüksekliğiyle sınırla, kaydırma çubuğu göster */
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--brass) var(--paper-2);
 }
+.mega-menu::-webkit-scrollbar { width: 8px; }
+.mega-menu::-webkit-scrollbar-track { background: var(--paper-2); border-radius: 8px; }
+.mega-menu::-webkit-scrollbar-thumb { background: var(--brass); border-radius: 8px; }
 
 .mega-menu h6 {
     font-size: .74rem;
@@ -1648,62 +1657,33 @@ a {
     background: #fff;
 }
 
-/* Ana sayfa: alt kategorilere hızlı erişim (her grup bir satır, kategoriler çip) */
-.quick-cats {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1rem 1.2rem;
-    display: grid;
-    gap: .6rem;
+/* Ana sayfa: ana gruplar ve altında resimli alt kategori kartları */
+.cat-group { margin-bottom: 2.2rem; }
+.cat-group:last-child { margin-bottom: 0; }
+.cat-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: .5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
 }
-.quick-cats-group {
-    display: grid;
-    grid-template-columns: 175px 1fr;
-    align-items: start;
-    gap: .5rem;
-    padding: .35rem 0;
-    border-bottom: 1px dashed var(--line);
-}
-.quick-cats-group:last-child { border-bottom: 0; }
-.quick-cats-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.quick-cats-title {
-    font-weight: 600;
-    font-size: .88rem;
-    color: var(--ink);
-    text-decoration: none;
-    padding-top: .3rem;
-}
-.quick-cats-title:hover { color: var(--brass); }
-.cat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: .35rem;
-    padding: .28rem .7rem;
-    border-radius: 999px;
-    background: var(--paper-2);
-    border: 1px solid var(--line);
-    color: var(--ink);
-    font-size: .85rem;
-    text-decoration: none;
-    transition: background .15s ease, border-color .15s ease;
-}
-.cat-chip small { color: var(--bs-secondary-color, #888); font-size: .72rem; }
-.cat-chip:hover { background: #fff; border-color: var(--brass, #c9a227); color: var(--ink); }
-
-/* Ana sayfa: geleneksel Türk çalgıları şeridi */
-.turkish-grid {
+.cat-group-head h3 { font-size: 1.35rem; margin: 0; }
+.cat-group-all { font-size: .9rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.cat-group-all:hover { color: var(--brass); }
+.subcat-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: .75rem;
+    gap: .85rem;
 }
-.turkish-card {
+.subcat-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: .2rem;
-    padding: .75rem .5rem;
+    gap: .15rem;
+    padding: .7rem .5rem .8rem;
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: var(--radius);
@@ -1711,8 +1691,8 @@ a {
     text-decoration: none;
     transition: transform .2s ease, box-shadow .2s ease;
 }
-.turkish-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); color: var(--ink); }
-.turkish-img {
+.subcat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); color: var(--ink); }
+.subcat-img {
     width: 100%;
     aspect-ratio: 1 / 1;
     background: #fff;
@@ -1721,15 +1701,13 @@ a {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    margin-bottom: .3rem;
+    margin-bottom: .35rem;
 }
-.turkish-img img { max-width: 90%; max-height: 90%; object-fit: contain; }
-.turkish-img i { font-size: 2rem; color: var(--brass, #c9a227); }
-.turkish-card strong { font-size: .92rem; }
-.turkish-card small { color: var(--bs-secondary-color, #888); font-size: .75rem; }
+.subcat-img img { max-width: 88%; max-height: 88%; object-fit: contain; transition: transform .35s ease; }
+.subcat-card:hover .subcat-img img { transform: scale(1.05); }
+.subcat-img i { font-size: 2rem; color: var(--brass); }
+.subcat-card strong { font-size: .95rem; }
+.subcat-card small { color: var(--bs-secondary-color, #888); font-size: .78rem; }
+@media (max-width: 991.98px) { .subcat-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 575.98px) { .subcat-grid { grid-template-columns: repeat(2, 1fr); } }
 
-@media (max-width: 991.98px) { .turkish-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 575.98px) {
-    .turkish-grid { grid-template-columns: repeat(3, 1fr); }
-    .quick-cats-group { grid-template-columns: 1fr; }
-}

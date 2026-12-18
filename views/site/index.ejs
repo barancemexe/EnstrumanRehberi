@@ -97,17 +97,18 @@
             </div>
             <a href="/urunler" class="btn btn-outline-ink">Tüm enstrümanlar <i class="bi bi-arrow-right"></i></a>
         </div>
-        <%# Geleneksel Türk çalgıları: görselli şerit %>
-        <% if (turkishCategories.length) { %>
-            <div class="turkish-strip mb-5">
-                <div class="d-flex justify-content-between align-items-end mb-3">
-                    <h3 class="h4 mb-0"><i class="bi bi-music-note-beamed text-brass"></i> Geleneksel Türk çalgıları</h3>
-                    <small class="text-muted d-none d-md-inline">Bağlamadan kanuna, neyden davula</small>
+        <%# Her ana grup (Telli, Yaylı, Tuşlu ...) kendi başlığıyla; altında alt kategoriler resimli kart olarak.
+             Bağlama, kanun, ney gibi geleneksel Türk çalgıları da ait oldukları grubun içinde yer alır. %>
+        <% categoryGroups.forEach(({ group, children }) => { %>
+            <div class="cat-group">
+                <div class="cat-group-head">
+                    <h3><i class="bi <%= group.icon %> text-brass"></i> <%= group.name %></h3>
+                    <a href="/kategori/<%= group.slug %>" class="cat-group-all"><%= group.get("productCount") %> ürünün tümü <i class="bi bi-arrow-right"></i></a>
                 </div>
-                <div class="turkish-grid">
-                    <% turkishCategories.forEach(c => { %>
-                        <a href="/kategori/<%= c.slug %>" class="turkish-card">
-                            <span class="turkish-img">
+                <div class="subcat-grid">
+                    <% children.forEach(c => { %>
+                        <a href="/kategori/<%= c.slug %>" class="subcat-card">
+                            <span class="subcat-img">
                                 <% if (c.get("coverImage")) { %><img src="<%= c.get('coverImage') %>" alt="<%= c.name %>" loading="lazy"><% } else { %><i class="bi <%= c.icon %>"></i><% } %>
                             </span>
                             <strong><%= c.name %></strong>
@@ -116,44 +117,7 @@
                     <% }) %>
                 </div>
             </div>
-        <% } %>
-
-        <%# Hızlı erişim: tüm alt kategoriler tek tıkla (ör. bağlama, kanun, ney) %>
-        <div class="quick-cats mb-4" aria-label="Alt kategorilere hızlı erişim">
-            <% (locals.navTree || []).forEach(g => { %>
-                <div class="quick-cats-group">
-                    <a href="/kategori/<%= g.slug %>" class="quick-cats-title"><i class="bi <%= g.icon %>"></i> <%= g.name %></a>
-                    <div class="quick-cats-chips">
-                        <% g.children.filter(c => c.productCount > 0).forEach(c => { %>
-                            <a href="/kategori/<%= c.slug %>" class="cat-chip"><%= c.name %> <small><%= c.productCount %></small></a>
-                        <% }) %>
-                    </div>
-                </div>
-            <% }) %>
-        </div>
-
-        <div class="row g-4">
-            <% categories.forEach(c => { %>
-                <div class="col-6 col-lg-4">
-                    <a href="/kategori/<%= c.slug %>" class="category-tile">
-                        <div class="tile-img">
-                            <% if (c.get("coverImage")) { %>
-                                <img src="<%= c.get('coverImage') %>" alt="<%= c.name %>" loading="lazy">
-                            <% } else { %>
-                                <i class="bi <%= c.icon %> display-3 text-brass"></i>
-                            <% } %>
-                        </div>
-                        <div class="tile-body">
-                            <div>
-                                <h3><%= c.name %></h3>
-                                <small class="text-muted"><%= c.get("childCount") %> alt kategori · <%= c.get("productCount") %> ürün</small>
-                            </div>
-                            <span class="tile-arrow"><i class="bi bi-arrow-up-right"></i></span>
-                        </div>
-                    </a>
-                </div>
-            <% }) %>
-        </div>
+        <% }) %>
     </div>
 </section>
 
