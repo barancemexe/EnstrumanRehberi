@@ -2,6 +2,9 @@
 const db = require("../../data/db");
 const { Product, Category, Brand, News } = require("../../models/associations");
 
+// Ana sayfadaki "Geleneksel Türk çalgıları" şeridinde gösterilen alt kategoriler (bu sırayla)
+const TURKISH_CATEGORY_SLUGS = ["baglama", "elektro-baglama", "ud", "kanun", "cumbus", "lavta", "kemence", "ney", "zurna", "darbuka", "bendir", "turk-davulu"];
+
 // GET /
 exports.index = async (req, res, next) => {
     try {
@@ -45,7 +48,7 @@ exports.index = async (req, res, next) => {
             limit: 8
         });
 
-        const [heroNews, latestProducts, topBrands] = await Promise.all([
+        const [heroNews, latestProducts, topBrands, turkishCategories] = await Promise.all([
             // Vitrin (carousel) slaytları: kapak görseli olan en son haber ve duyurular
             News.findAll({
                 where: { isActive: true, image: { [require("sequelize").Op.ne]: null } },
@@ -64,11 +67,23 @@ exports.index = async (req, res, next) => {
                 attributes: ["name", "slug", [db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.brandId = brand.id AND p.isActive = true)"), "productCount"]],
                 order: [[db.literal("productCount"), "DESC"], ["name", "ASC"]],
                 limit: 16
+            }),
+            // Geleneksel Türk çalgıları: kapak görseli ve ürün sayısıyla birlikte
+            Category.findAll({
+                where: { slug: TURKISH_CATEGORY_SLUGS },
+                attributes: {
+                    include: [
+                        [db.literal("(SELECT COUNT(*) FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true)"), "productCount"],
+                        [db.literal("(SELECT p.mainImage FROM products AS p WHERE p.categoryId = category.id AND p.isActive = true AND p.mainImage IS NOT NULL ORDER BY p.isFeatured DESC, p.viewCount DESC LIMIT 1)"), "coverImage"]
+                    ]
+                }
             })
         ]);
+        turkishCategories.sort((a, b) => TURKISH_CATEGORY_SLUGS.indexOf(a.slug) - TURKISH_CATEGORY_SLUGS.indexOf(b.slug));
 
         res.render("site/index", {
             heroNews,
+            turkishCategories: turkishCategories.filter(c => Number(c.get("productCount")) > 0),
             latestProducts,
             topBrands,
             title: "Ana Sayfa",
