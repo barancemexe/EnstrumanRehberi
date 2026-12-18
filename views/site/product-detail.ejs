@@ -81,7 +81,7 @@
                 <% } %>
                 <% if (product.storeUrl) { %>
                     <a href="<%= product.storeUrl %>" target="_blank" rel="noopener noreferrer">
-                        <i class="bi bi-shop"></i> Mağaza sayfası (doremusic)
+                        <i class="bi bi-shop"></i> Mağaza sayfası (<%= /salamuzik/.test(product.storeUrl) ? "Sala Müzik" : /do-re|doremusic/.test(product.storeUrl) ? "doremusic" : product.storeUrl.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] %>)
                     </a>
                 <% } %>
             </div>

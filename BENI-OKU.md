@@ -186,6 +186,13 @@ listelerinden alınan 35 model (kısa sap, uzun sap, divan, cura, kopuz, sazbü�
 - Fotoğraflar mağazanın ürün fotoğraflarıdır (`public/img/products/<urun-slug>-1..3.jpg`).
 - Haberler: `models/seed-news-baglama.js` (bağlama duyurusu, bağlama seçim rehberi, cümbüş tarihçesi, özellik güncellemesi).
 
+### Türk çalgıları (Sala Müzik)
+
+`models/data/turk-calgilari.json` + `models/seed-content-turk.js`: 38 ürün, 8 yeni kategori (Kanun, Cümbüş, Lavta,
+Kemençe, Ney, Zurna, Bendir, Türk Davulu) ve 4 yeni marka (Mustafa Sağlam, Miras, Ali Rıza Acar, Emin Percussion).
+Özellikler ürün sayfalarındaki "Teknik Özellikler" ve ölçü bilgilerinden elle derlendi; fiyatlar bağlamadaki gibi
+USD x 51,2 TL. Ürün sayfasındaki "Mağaza sayfası" bağlantısı mağaza adını adresten belirler (doremusic / Sala Müzik).
+
 ### Ziyaretçi sayacı ve botlar
 
 `middleware/visitorCounter.js` arama motoru botlarını ve otomatik tarayıcıları (user-agent'ında bot, crawl, spider,
