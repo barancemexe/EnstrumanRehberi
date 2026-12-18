@@ -17,9 +17,11 @@ const base = require("./seed-content");
 const extra = require("./seed-content-extra");
 const brandPack = require("./seed-content-brands");
 const newsMore = require("./seed-news-more");
+const newsBaglama = require("./seed-news-baglama");   // Aralık 2026: bağlama, cümbüş, özellik güncellemesi
 const more = require("./seed-content-more");
 const mega = require("./seed-content-mega");
 const store = require("./seed-content-store");   // doremusic mağaza verileri (models/data/store-products.json)
+const baglama = require("./seed-content-baglama"); // bağlama ailesi (models/data/baglama-products.json)
 
 // Ürün fotoğrafları: public/img/products/<urun-slug>-1.jpg (ana görsel), -2, -3 ... (galeri)
 const PRODUCT_IMAGE_DIR = path.join(__dirname, "..", "public", "img", "products");
@@ -65,7 +67,7 @@ async function seedCategories() {
         await parent.update({ sortOrder: gi + 1 }); // grupların menüdeki sırası
 
         // Grubun alt kategorileri + sonradan eklenen yeni alt kategoriler
-        const children = [...group.children, ...(mega.extraCategories[group.name] || []), ...(store.extraCategories[group.name] || [])];
+        const children = [...group.children, ...(mega.extraCategories[group.name] || []), ...(store.extraCategories[group.name] || []), ...(baglama.extraCategories[group.name] || [])];
         for (const [ci, child] of children.entries()) {
             const slug = slugField(child.name);
             const [category, created] = await Category.findOrCreate({
@@ -84,10 +86,17 @@ async function seedCategories() {
 
 // ---------------------------------------------------------------- markalar ve ürünler
 async function seedCatalog() {
-    const handBrands = [...base.brands, ...extra.brands, ...brandPack.brands, ...more.brands, ...mega.brands];
+    const handBrands = [...base.brands, ...extra.brands, ...brandPack.brands, ...more.brands, ...mega.brands, ...baglama.brands];
     const allBrands = [...handBrands, ...store.buildBrands(handBrands.map(b => b.name))];
     for (const b of allBrands) {
-        await Brand.findOrCreate({ where: { slug: slugField(b.name) }, defaults: { ...b, slug: slugField(b.name) } });
+        const [brand] = await Brand.findOrCreate({ where: { slug: slugField(b.name) }, defaults: { ...b, slug: slugField(b.name) } });
+        // Sonradan bilgisi bulunan markalar: boş alanlar doldurulur, genel açıklama gerçek tanıtımla değiştirilir
+        const generic = /katalo(g|ğ)umuzda (yer alan müzik aletleri|.* ürünleri bulunan marka)/.test(brand.description || "");
+        const update = {};
+        if (!brand.country && b.country) update.country = b.country;
+        if (!brand.website && b.website) update.website = b.website;
+        if (generic && b.description && !/katalogumuzda yer alan müzik aletleri/.test(b.description)) update.description = b.description;
+        if (Object.keys(update).length) await brand.update(update);
     }
 
     const brandId = Object.fromEntries((await Brand.findAll()).map(b => [b.name, b.id]));
@@ -98,9 +107,10 @@ async function seedCatalog() {
     // Mağaza ürünlerinin açıklamasında kategori ve grup adı kullanılır
     const categoryNames = Object.fromEntries(categories.map(c => [c.slug, { name: c.name, group: c.parent ? c.parent.name : "" }]));
     const storeProducts = store.buildProducts(categoryNames, name => name);
+    const baglamaProducts = baglama.buildProducts(categoryNames);
 
     let added = 0;
-    for (const p of [...base.products, ...extra.products, ...brandPack.products, ...more.products, ...mega.products, ...storeProducts]) {
+    for (const p of [...base.products, ...extra.products, ...brandPack.products, ...more.products, ...mega.products, ...storeProducts, ...baglamaProducts]) {
         const slug = slugField(`${p.brand} ${p.name}`);
         if (await Product.findOne({ where: { slug }, attributes: ["id"] })) continue; // zaten var
         if (!categoryId[p.category] || !brandId[p.brand]) {                         // eşleşmeyen veri atlanır
@@ -137,6 +147,14 @@ async function seedCatalog() {
         added++;
     }
     if (added) console.log(`${added} ürün eklendi.`);
+
+    // Hakkında bilgi bulunamayan markaların genel açıklaması, kataloğumuzdaki ürün kategorileriyle somutlaştırılır
+    const genericBrands = await Brand.findAll({ where: { description: { [require("sequelize").Op.like]: "%katalogumuzda yer alan müzik aletleri%" } } });
+    for (const brand of genericBrands) {
+        const rows = await Product.findAll({ where: { brandId: brand.id }, attributes: ["categoryId"] });
+        const names = [...new Set(rows.map(r => (categories.find(c => c.id === r.categoryId) || {}).name).filter(Boolean))];
+        if (names.length) await brand.update({ description: `${brand.name}, kataloğumuzda ${names.join(", ").toLocaleLowerCase("tr").replace(/mıdı/g, "MIDI")} kategorisinde ürünleri bulunan marka.` });
+    }
 }
 
 // ---------------------------------------------------------------- haberler
@@ -145,7 +163,8 @@ async function seedNews() {
     const all = [
         ...base.news,
         ...extra.news,
-        ...newsMore.news.map(n => ({ ...n, sources: (n.sources || []).join("\n") || null }))
+        ...newsMore.news.map(n => ({ ...n, sources: (n.sources || []).join("\n") || null })),
+        ...newsBaglama.news.map(n => ({ ...n, sources: (n.sources || []).join("\n") || null }))
     ];
     const now = Date.now();
     let added = 0;

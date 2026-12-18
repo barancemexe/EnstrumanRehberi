@@ -16,7 +16,7 @@
                 <% if (news.user) { %><span><i class="bi bi-person"></i> <%= news.user.name %> <%= news.user.surname %></span><% } %>
                 <span><i class="bi bi-eye"></i> <%= news.viewCount + 1 %> okunma</span>
             </div>
-            <% if (news.image) { %><img src="<%= news.image %>" alt="<%= news.title %>" class="img-fluid rounded-4 mb-4"><% } %>
+            <% if (news.image) { %><img src="<%= news.image %>" alt="<%= news.title %>" class="news-cover rounded-4 mb-4"><% } %>
             <% if (news.summary) { %><p class="lead"><%= news.summary %></p><% } %>
             <%# İçerik CKEditor'den gelen HTML olduğu için kaçışsız etiketle basılır. Sadece Admin/Editör yazabilir. %>
             <div class="prose"><%- news.content %></div>

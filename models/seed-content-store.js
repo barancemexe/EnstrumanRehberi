@@ -64,7 +64,34 @@ const KNOWN_BRANDS = {
     "Sire": ["Güney Kore", "https://www.sireguitars.com", "Marcus Miller imzalı bas gitarlarıyla tanınan uygun fiyatlı marka."],
     "Laney": ["Birleşik Krallık", "https://www.laney.co.uk", "Black Sabbath'ın sesini veren İngiliz amfi markası."],
     "Roland": ["Japonya", "https://www.roland.com", "Elektronik müzik aletlerinin öncülerinden Japon marka."],
-    "Yamaha": ["Japonya", "https://www.yamaha.com", "1887'den beri piyanodan nefesliye kadar her türde çalgı üreten Japon marka."]
+    "Yamaha": ["Japonya", "https://www.yamaha.com", "1887'den beri piyanodan nefesliye kadar her türde çalgı üreten Japon marka."],
+    // Aralık 2026: ülke/açıklama bilgisi boş kalan markalar (doğrulanabilen bilgilerle)
+    "Art & Lutherie": ["Kanada", "https://www.artandlutherieguitars.com", "Godin ailesine ait, Kanada'da yerel ağaçlardan uygun fiyatlı akustik gitar üreten marka."],
+    "Bromo": ["Endonezya", null, "Adını Doğu Cava'daki Bromo Yanardağı'ndan alan, masif kapaklı akustik gitarlar üreten Endonezya markası."],
+    "Spector": ["ABD", "https://www.spectorbass.com", "1976'da Stuart Spector'un kurduğu, ergonomik kavisli gövdeli bas gitarlarıyla tanınan Amerikan marka."],
+    "Steinberger": ["ABD", null, "Ned Steinberger'in tasarladığı başsız (headless) gitar ve bas gitarlarıyla tanınan marka; bugün Gibson çatısı altındadır."],
+    "SX": ["Çin", null, "ABD'li Rondo Music'in sattığı, uygun fiyatlı elektro gitar, bas ve telli çalgı markası."],
+    "Aileen": ["Çin", null, "Nanjing merkezli Aileen Music firması; WINZZ akustik gitar ve ukulele markasının da sahibidir."],
+    "Pearl River": ["Çin", "https://www.pearlriverpiano.com", "1956'da Guangzhou'da kurulan, dünyanın en çok piyano üreten firmalarından biri."],
+    "Ritmüller": ["Çin", null, "Kökeni Almanya'ya dayanan, bugün Pearl River bünyesinde üretilen akustik piyano markası."],
+    "UDO Audio": ["Birleşik Krallık", "https://www.udo-audio.com", "Super 6 ve Super Gemini hibrit analog synthesizer'larıyla tanınan İngiliz marka."],
+    "ASM": [null, "https://www.ashunsoundmachines.com", "Ashun Sound Machines; Hydrasynth serisi dalga tablolu (wavetable) synthesizer'larıyla tanınan marka."],
+    "Expressive E": ["Fransa", "https://www.expressivee.com", "Osmose ve Touché gibi ifadeli (MPE) klavye ve kontrolcüleriyle tanınan Fransız marka."],
+    "PDP Drums": ["ABD", "https://www.pdpdrums.com", "Drum Workshop (DW) tarafından kurulan, uygun fiyatlı davul seti ve donanım markası."],
+    "Rohema": ["Almanya", "https://www.rohema.de", "Almanya'da baget ve perküsyon çalgıları üreten marka."],
+    "Vatan": ["Türkiye", null, "Türkiye'de darbuka ve el perküsyonu üreten marka."],
+    "Altus": ["Japonya", "https://www.altusflutes.com", "El yapımı gümüş gövdeli flütleriyle tanınan Japon flüt üreticisi."],
+    "Antigua": ["ABD", null, "Antigua Winds; öğrenci ve orta seviye saksafon, flüt ve bakır üflemeli çalgılarıyla bilinen Amerikan marka."],
+    "Jinbao": ["Çin", null, "Çin'de trompet, trombon, flüt ve diğer üflemeli çalgıları üreten marka."],
+    "Neural": ["Finlandiya", "https://neuraldsp.com", "Neural DSP; Quad Cortex amfi modelleyicisi ve amfi simülasyon eklentileriyle tanınan Helsinki merkezli marka."],
+    "Kali Audio": ["ABD", "https://www.kaliaudio.com", "Eski JBL mühendislerinin kurduğu, uygun fiyatlı stüdyo monitörleriyle tanınan Amerikan marka."],
+    "Alto Professional": ["ABD", "https://www.altoprofessional.com", "inMusic çatısı altında aktif hoparlör, mikser ve PA sistemi üreten marka."],
+    "Eastar": ["Çin", null, "Donner'ın yeni başlayanlara yönelik alt markası; nefesli çalgı, keman ve çocuk çalgıları sunar."],
+    "Swiff Audio": ["Çin", null, "Guangdong merkezli; gitar efekt pedalı, akort cihazı, kablosuz sistem ve aksesuar üreticisi."],
+    "KNA Pickups": ["Bulgaristan", null, "Plovdiv merkezli, akustik çalgılar (gitar, keman, ud, bağlama) için manyetik üreten Bulgar marka."],
+    "Mono": [null, null, "M80 serisi hibrit gitar çantaları ve gig bag'leriyle tanınan çanta markası."],
+    "Cherub": ["Çin", null, "NUX markasının da sahibi Cherub Technology'nin akort cihazı ve aksesuar markası."],
+    "Fenix Digital Pianos": ["Türkiye", null, "Fenix markasının uygun fiyatlı dijital piyano serisi."]
 };
 
 // Marka adı farklı yazılmışsa sitedeki mevcut adla eşleştirilir ("Jim Dunlop" -> "Dunlop")

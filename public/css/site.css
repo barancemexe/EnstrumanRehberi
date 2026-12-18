@@ -1638,3 +1638,12 @@ a {
 
 /* Mağaza ürünü kartında üstü çizili liste fiyatı */
 .pc-old { display: inline-block; margin-left: .35rem; font-size: .78rem; font-weight: 500; color: var(--muted); }
+
+/* Haber kapak görseli: kare veya dikey ürün fotoğrafları sayfayı kaplamasın */
+.news-cover {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+}

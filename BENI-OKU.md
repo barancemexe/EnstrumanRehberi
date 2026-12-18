@@ -173,6 +173,23 @@ bu dosyayı ürün kayıtlarına çevirir:
   kartlarda üstü çizili liste fiyatı gösterilir.
 - Aynı ürünün renk/boyut tekrarları ve sitede zaten olan modeller aktarılmamıştır.
 - Yeni alt kategoriler: Ud, Kontrbas, Akustik Piyano, Darbuka, Trombon.
+
+### Bağlama ailesi (Sala Müzik)
+
+`models/data/baglama-products.json`: Sala Müzik'in (İstanbul) Türkçe ürün sayfalarındaki "Teknik Özellikler"
+listelerinden alınan 35 model (kısa sap, uzun sap, divan, cura, kopuz, sazbüş, elektro-akustik ve elektro bağlama).
+`models/seed-content-baglama.js` bu dosyayı ürün kayıtlarına çevirir:
+- Telli Çalgılar altında iki yeni kategori: **Bağlama** ve **Elektro Bağlama**; yeni markalar: Sala Müzik, Dest, Cümbüş.
+- Özellikler: çalgı türü, tekne/göğüs/sap ağacı, burgular, tekne boyu, tel boyu, perde sayısı, elektronik, kutu içeriği.
+- Fiyat: mağazanın USD fiyatı 1 USD = 51,2 TL (11 Aralık 2026 kuru) ile çevrilmiştir; açıklamada belirtilir.
+- Artı/eksiler çalgı türünün yapısından (kısa/uzun sap, elektro, burgu tipi) üretilir; tanıtım metni kopyalanmaz.
+- Fotoğraflar mağazanın ürün fotoğraflarıdır (`public/img/products/<urun-slug>-1..3.jpg`).
+- Haberler: `models/seed-news-baglama.js` (bağlama duyurusu, bağlama seçim rehberi, cümbüş tarihçesi, özellik güncellemesi).
+
+### Ziyaretçi sayacı ve botlar
+
+`middleware/visitorCounter.js` arama motoru botlarını ve otomatik tarayıcıları (user-agent'ında bot, crawl, spider,
+curl, wget ... geçen istekler) saymaz; böylece "Toplam ziyaret" ve "Şu an online" gerçek ziyaretçileri gösterir.
 - Seed sadece ilgili tablolar **boşken** çalışır. Örnek içerik istenmiyorsa `.env` içinde `SEED_DEMO_CONTENT=false` yapın.
 - Her şeyi baştan yüklemek için: MySQL Workbench'te `DROP DATABASE enstruman_rehberi;` çalıştırıp siteyi yeniden başlatın.
 

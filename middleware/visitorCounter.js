@@ -12,6 +12,9 @@ const Visitor = require("../models/visitor");
 
 const ONLINE_MINUTES = 5;
 
+// Arama motoru botları ve otomatik tarayıcılar ziyaretçi/online sayısını şişirmesin diye sayılmaz
+const BOT_AGENT = /bot|crawl|spider|slurp|curl|wget|python-requests|headless|lighthouse/i;
+
 function today() {
     // "sv-SE" biçimi YYYY-MM-DD verir; Türkiye saatine göre bugünün tarihi
     return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
@@ -25,23 +28,27 @@ module.exports = async (req, res, next) => {
         const visitDate = today();
         const now = new Date();
 
+        const isBot = BOT_AGENT.test(req.get("user-agent") || "");
+
         // Session'a bir değer yazarak oturumun kaydedilmesini ve sessionID'nin sabit kalmasını sağlıyoruz
-        if (!req.session.visitorStarted) req.session.visitorStarted = now.toISOString();
+        if (!isBot) {
+            if (!req.session.visitorStarted) req.session.visitorStarted = now.toISOString();
 
-        const [visitor, created] = await Visitor.findOrCreate({
-            where: { sessionId: req.sessionID, visitDate },
-            defaults: {
-                ipAddress: req.ip,
-                userAgent: (req.get("user-agent") || "").slice(0, 255),
-                lastActivity: now
+            const [visitor, created] = await Visitor.findOrCreate({
+                where: { sessionId: req.sessionID, visitDate },
+                defaults: {
+                    ipAddress: req.ip,
+                    userAgent: (req.get("user-agent") || "").slice(0, 255),
+                    lastActivity: now
+                }
+            });
+
+            if (!created) {
+                await Visitor.update(
+                    { pageViews: db.literal("pageViews + 1"), lastActivity: now },
+                    { where: { id: visitor.id } }
+                );
             }
-        });
-
-        if (!created) {
-            await Visitor.update(
-                { pageViews: db.literal("pageViews + 1"), lastActivity: now },
-                { where: { id: visitor.id } }
-            );
         }
 
         const onlineSince = new Date(Date.now() - ONLINE_MINUTES * 60 * 1000);
